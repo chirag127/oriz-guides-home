@@ -1,0 +1,78 @@
+---
+import { buttonVariants } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent, CardDescription, CardTitle } from '@chirag127/oriz-shell/ui/card'
+import PostCard from '@/components/PostCard.astro'
+import Pagination from '@/components/Pagination.astro'
+import FoodLayout from '@/layouts/FoodLayout.astro'
+import { getPostsByCategory, getPostsBySubcategory, getSubcategoryCounts, paginate } from '@/lib/content'
+import { categoryPath, PAGE_SIZE, SITE_URL, subcategoryPath, withHubBasePath } from '@/lib/routes'
+import { buildListingJsonLd } from '@/lib/seo'
+import { CATEGORIES, findCategory, findSubcategory } from '@/lib/taxonomy'
+
+export function getStaticPaths() {
+  const out: { params: { segments: string } }[] = []
+  for (const c of CATEGORIES) {
+    out.push({ params: { segments: c.slug } })
+    const cp = Math.max(1, Math.ceil(getPostsByCategory(c.slug).length / PAGE_SIZE))
+    for (let p = 2; p <= cp; p += 1) out.push({ params: { segments: `${c.slug}/page/${p}` } })
+    for (const s of c.subcategories) {
+      out.push({ params: { segments: `${c.slug}/${s.slug}` } })
+      const sp = Math.max(1, Math.ceil(getPostsBySubcategory(c.slug, s.slug).length / PAGE_SIZE))
+      for (let p = 2; p <= sp; p += 1) out.push({ params: { segments: `${c.slug}/${s.slug}/page/${p}` } })
+    }
+  }
+  return out
+}
+
+const parts = String(Astro.params.segments).split('/')
+const category = findCategory(parts[0] ?? '')!
+let sub = parts[1] && parts[1] !== 'page' ? findSubcategory(category.slug, parts[1]) : undefined
+const pageNum = parts.includes('page') ? Number(parts[parts.length - 1]) : 1
+const posts = sub ? getPostsBySubcategory(category.slug, sub.slug) : getPostsByCategory(category.slug)
+const paged = paginate(posts, pageNum)
+const hrefs = Array.from({ length: paged.totalPages }, (_, i) =>
+  sub ? subcategoryPath(category.slug, sub.slug, i + 1) : categoryPath(category.slug, i + 1),
+)
+const subCounts = getSubcategoryCounts()
+const name = sub ? sub.title : category.title
+const suffix = paged.page > 1 ? `, page ${paged.page}` : ''
+const crumbsLd = [
+  { name: 'Oriz', url: 'https://oriz.in/' },
+  { name: 'Blog', url: 'https://oriz.in/blog/' },
+  { name: 'Food & Cooking', url: SITE_URL },
+  { name: category.title, url: `${SITE_URL}category/${category.slug}/` },
+  ...(sub ? [{ name: sub.title, url: `${SITE_URL}category/${category.slug}/${sub.slug}/` }] : []),
+]
+const chipOn = buttonVariants({ variant: 'default', size: 'sm' })
+const chipOff = buttonVariants({ variant: 'outline', size: 'sm' })
+const toc = [{ id: 'guides', label: 'Guides' }]
+---
+<FoodLayout title={`${name}${suffix}`} description={sub ? `Guides on ${sub.title.toLowerCase()} in ${category.title.toLowerCase()} on Oriz Food & Cooking.` : category.description}
+  jsonLd={buildListingJsonLd(crumbsLd)} currentCategory={category.slug} currentSub={sub?.slug ?? ''} toc={toc}
+  crumbs={[{ label: 'Oriz', href: 'https://oriz.in/' }, { label: 'Blog', href: 'https://oriz.in/blog/' }, { label: 'Food & Cooking', href: withHubBasePath('/') }, sub ? { label: category.title, href: withHubBasePath(categoryPath(category.slug)) } : { label: category.title }, ...(sub ? [{ label: sub.title }] : [])]}>
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{name}{suffix}</h1>
+  <p class="mt-2 text-lg text-muted-foreground">{sub ? `Guides on ${sub.title.toLowerCase()} under ${category.title}.` : category.description}</p>
+  <nav aria-label="Subcategories" class="mt-4 flex flex-wrap gap-2">
+    <a href={withHubBasePath(categoryPath(category.slug))} aria-current={!sub ? 'page' : undefined} class={!sub ? chipOn : chipOff}>All ({getPostsByCategory(category.slug).length})</a>
+    {category.subcategories.map((s) => {
+      const n = subCounts.get(`${category.slug}/${s.slug}`) ?? 0
+      const active = sub?.slug === s.slug
+      return <a href={withHubBasePath(subcategoryPath(category.slug, s.slug))} aria-current={active ? 'page' : undefined} class={active ? chipOn : chipOff}>{s.title}{n > 0 ? ` (${n})` : ''}</a>
+    })}
+  </nav>
+  <h2 id="guides" class="sr-only">Guides</h2>
+  {paged.items.length === 0 ? (
+    <Card className="mt-6 border border-dashed bg-muted/30 text-center">
+      <CardContent className="items-center py-2">
+        <CardTitle>No guides published in this section yet.</CardTitle>
+        <CardDescription>New food and cooking guides are added regularly.</CardDescription>
+        <a href={withHubBasePath('/')} class={buttonVariants({ variant: 'default' })}>All food guides</a>
+      </CardContent>
+    </Card>
+  ) : (
+    <ul class="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+      {paged.items.map((p) => <li><PostCard post={p} /></li>)}
+    </ul>
+  )}
+  <Pagination currentPage={paged.page} totalPages={paged.totalPages} hrefs={hrefs} />
+</FoodLayout>

@@ -1,0 +1,16 @@
+---
+import { buttonVariants } from '@chirag127/oriz-shell/ui/button'
+import FoodLayout from '@/layouts/FoodLayout.astro'
+import { withHubBasePath } from '@/lib/routes'
+---
+<FoodLayout title="Guide not found" noindex>
+  <div class="mx-auto max-w-lg py-16 text-center">
+    <p class="text-sm font-semibold uppercase tracking-wide text-muted-foreground">404</p>
+    <h1 class="mt-2 text-2xl font-bold">Guide not found</h1>
+    <p class="mt-2 text-muted-foreground">The food guide or category you asked for does not exist at this address.</p>
+    <p class="mt-6 flex justify-center gap-3">
+      <a href={withHubBasePath('/')} class={buttonVariants({ variant: 'default' })}>All food guides</a>
+      <a href="https://oriz.in/blog/" class={buttonVariants({ variant: 'outline' })}>All Oriz blogs</a>
+    </p>
+  </div>
+</FoodLayout>

@@ -1,0 +1,56 @@
+---
+import '@/styles/global.css'
+import Base from '@chirag127/oriz-shell/BaseLayout.astro'
+import Breadcrumbs from '@chirag127/oriz-shell/Breadcrumbs.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
+import CatSidebar from '@/components/CatSidebar.astro'
+import { categoryPath, SITE_URL, withHubBasePath } from '@/lib/routes'
+import { FOOD_SITE } from '@/lib/seo'
+import { CATEGORIES } from '@/lib/taxonomy'
+
+interface Props {
+  title?: string
+  description?: string
+  noindex?: boolean
+  jsonLd?: Record<string, unknown>[]
+  crumbs?: { label: string; href?: string }[]
+  currentCategory?: string
+  currentSub?: string
+  toc?: { id: string; label: string }[]
+}
+const {
+  title = FOOD_SITE.name,
+  description = FOOD_SITE.description,
+  noindex = false,
+  jsonLd = [],
+  crumbs = [],
+  currentCategory = '',
+  currentSub = '',
+  toc = [],
+} = Astro.props
+
+const tools = CATEGORIES.map((c) => ({ label: c.title, href: withHubBasePath(categoryPath(c.slug)) }))
+const nav = [
+  { label: 'All guides', href: withHubBasePath('/') },
+  { label: 'Privacy', href: withHubBasePath('/privacy/') },
+]
+const more = [
+  { label: 'All Oriz blogs', href: 'https://oriz.in/blog/' },
+  { label: 'Free tools', href: 'https://oriz.in/tools/' },
+  { label: 'Source code (MIT)', href: 'https://github.com/chirag127/oriz-blog-food' },
+]
+const trail = crumbs.map((c) => ({ label: c.label, href: c.href ?? '' }))
+---
+<Base title={title} description={description} siteName={FOOD_SITE.name} siteUrl={SITE_URL} jsonLd={jsonLd} noindex={noindex}>
+  <link slot="head" rel="icon" type="image/svg+xml" href={withHubBasePath('/favicon.svg')} />
+  <Header slot="header" name="Oriz Food & Cooking" homeHref={withHubBasePath('/')} badge="FOOD" section="Food" nav={nav} tools={tools} />
+  <div class="flex w-full flex-col lg:flex-row lg:gap-8">
+    <CatSidebar currentCategory={currentCategory} currentSub={currentSub} toc={toc} />
+    <div class="min-w-0 flex-1">
+      {trail.length > 0 && <Breadcrumbs items={trail} />}
+      <slot />
+    </div>
+  </div>
+  <Footer slot="footer" name="Oriz Food & Cooking" blurb={FOOD_SITE.tagline} sectionTitle="Food hub" links={nav} toolsTitle="Categories" tools={tools} more={more} credit="Written with primary sources; general information, not medical or legal advice." />
+</Base>

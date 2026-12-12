@@ -1,0 +1,11 @@
+---
+import { getLocalSlugSet } from '@/lib/content'
+import { resolvePostHref, withHubBasePath } from '@/lib/routes'
+
+const { href = '', ...rest } = Astro.props
+const resolved = resolvePostHref(href, getLocalSlugSet())
+const internal = resolved.startsWith('/') && !resolved.startsWith('//')
+const out = internal ? withHubBasePath(resolved) : resolved
+const external = /^https?:\/\//i.test(out)
+---
+<a href={out} target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined} {...rest}><slot /></a>

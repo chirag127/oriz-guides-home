@@ -1,0 +1,26 @@
+---
+import PostCard from '@/components/PostCard.astro'
+import Pagination from '@/components/Pagination.astro'
+import FoodLayout from '@/layouts/FoodLayout.astro'
+import { getAllPostSummaries, paginate } from '@/lib/content'
+import { homePagePath, PAGE_SIZE, SITE_URL } from '@/lib/routes'
+import { buildListingJsonLd, FOOD_SITE } from '@/lib/seo'
+
+export function getStaticPaths() {
+  const total = Math.max(1, Math.ceil(getAllPostSummaries().length / PAGE_SIZE))
+  return Array.from({ length: Math.max(0, total - 1) }, (_, i) => ({ params: { page: String(i + 2) } }))
+}
+const posts = getAllPostSummaries()
+const paged = paginate(posts, Number(Astro.params.page))
+const hrefs = Array.from({ length: paged.totalPages }, (_, i) => homePagePath(i + 1))
+---
+<FoodLayout title={`Food & Cooking guides - Page ${paged.page}`} description={FOOD_SITE.description}
+  jsonLd={buildListingJsonLd([{ name: 'Oriz', url: 'https://oriz.in/' }, { name: 'Blog', url: 'https://oriz.in/blog/' }, { name: 'Food & Cooking', url: SITE_URL }, { name: `Page ${paged.page}`, url: `${SITE_URL}page/${paged.page}/` }])}
+  crumbs={[{ label: 'Oriz', href: 'https://oriz.in/' }, { label: 'Blog', href: 'https://oriz.in/blog/' }, { label: 'Food & Cooking', href: '/blog/food/' }, { label: `Page ${paged.page}` }]}>
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Food &amp; Cooking, page {paged.page}</h1>
+  <p class="mt-2 text-lg text-muted-foreground">Page {paged.page} of {paged.totalPages} ({paged.totalItems} guides in total).</p>
+  <ul class="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+    {paged.items.map((p) => <li><PostCard post={p} /></li>)}
+  </ul>
+  <Pagination currentPage={paged.page} totalPages={paged.totalPages} hrefs={hrefs} />
+</FoodLayout>

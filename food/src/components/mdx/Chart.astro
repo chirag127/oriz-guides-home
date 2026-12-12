@@ -1,0 +1,6 @@
+---
+import { Chart as ChartReact } from '../react/Chart'
+
+const { spec } = Astro.props
+---
+<ChartReact client:visible spec={spec} />

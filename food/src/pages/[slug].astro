@@ -1,0 +1,85 @@
+---
+import { Badge, badgeVariants } from '@chirag127/oriz-shell/ui/badge'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
+import FoodLayout from '@/layouts/FoodLayout.astro'
+import { mdxComponents } from '@/components/mdx/components'
+import { getAllPosts, getPostBySlug, getRelatedPosts } from '@/lib/content'
+import { categoryPath, postPath, SITE_URL, subcategoryPath, withHubBasePath } from '@/lib/routes'
+import { buildPostJsonLd } from '@/lib/seo'
+import { findCategory, findSubcategory } from '@/lib/taxonomy'
+
+const modules = import.meta.glob('/content/**/*.mdx')
+
+export function getStaticPaths() {
+  return getAllPosts().map((p) => ({ params: { slug: p.slug } }))
+}
+const post = getPostBySlug(Astro.params.slug!)!
+const mod = (await modules[`/${post.filePath}`]!()) as {
+  Content: any
+  getHeadings: () => { depth: number; slug: string; text: string }[]
+}
+const { Content } = mod
+const headings = mod.getHeadings().filter((h) => h.depth === 2 || h.depth === 3)
+const toc = headings.map((h) => ({ id: h.slug, label: h.text }))
+const category = findCategory(post.category)
+const sub = findSubcategory(post.category, post.subcategory)
+const related = getRelatedPosts(post, 3)
+const crumbsLd = [
+  { name: 'Oriz', url: 'https://oriz.in/' },
+  { name: 'Blog', url: 'https://oriz.in/blog/' },
+  { name: 'Food & Cooking', url: SITE_URL },
+  ...(category ? [{ name: category.title, url: `${SITE_URL}category/${category.slug}/` }] : []),
+  ...(category && sub ? [{ name: sub.title, url: `${SITE_URL}category/${category.slug}/${sub.slug}/` }] : []),
+  { name: post.title, url: `${SITE_URL}${post.slug}/` },
+]
+const jsonLd = buildPostJsonLd({ title: post.title, description: post.description, slug: post.slug, author: post.author, published: post.published, updated: post.updated, breadcrumbs: crumbsLd, faqs: post.faqs })
+---
+<FoodLayout title={post.title} description={post.description} jsonLd={jsonLd} toc={toc} currentCategory={post.category} currentSub={post.subcategory}
+  crumbs={[{ label: 'Oriz', href: 'https://oriz.in/' }, { label: 'Blog', href: 'https://oriz.in/blog/' }, { label: 'Food & Cooking', href: withHubBasePath('/') }, ...(category ? [{ label: category.title, href: withHubBasePath(categoryPath(category.slug)) }] : []), ...(category && sub ? [{ label: sub.title, href: withHubBasePath(subcategoryPath(category.slug, sub.slug)) }] : []), { label: post.title }]}>
+  <article class="max-w-4xl" data-pagefind-body>
+    <header class="mb-6 border-b pb-6">
+      <div class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+        {post.type === 'pillar' && <Badge>Pillar guide</Badge>}
+        {category && <a href={withHubBasePath(categoryPath(category.slug))} class={badgeVariants({ variant: 'secondary' })}>{category.title}</a>}
+        {category && sub && <a href={withHubBasePath(subcategoryPath(category.slug, sub.slug))} class="text-muted-foreground hover:text-foreground hover:underline">{sub.title}</a>}
+        {post.ymyl && <Badge variant="outline">Primary sources checked</Badge>}
+      </div>
+      <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{post.title}</h1>
+      <p class="mt-3 text-lg text-muted-foreground">{post.description}</p>
+      <p class="mt-3 text-sm text-muted-foreground">By {post.author}. Checked <time datetime={post.lastChecked}>{post.lastChecked}</time>. Updated <time datetime={post.updated}>{post.updated}</time>. {post.readingMinutes} min read ({post.wordCount.toLocaleString('en-IN')} words).</p>
+    </header>
+    <Card size="sm" className="my-6 bg-muted/50">
+      <section aria-labelledby="tldr-heading" class="flex flex-col gap-1.5 px-4">
+        <p id="tldr-heading" class="text-sm font-semibold uppercase tracking-wide text-muted-foreground">TL;DR</p>
+        <p>{post.tldr}</p>
+      </section>
+    </Card>
+    <div class="blog-prose prose prose-neutral max-w-none dark:prose-invert">
+      <Content components={mdxComponents} />
+    </div>
+    {post.tags.length > 0 && (
+      <div class="mt-8 flex flex-wrap items-center gap-2 border-t pt-4 text-sm">
+        <span class="font-medium text-muted-foreground">Topics:</span>
+        {post.tags.map((t) => <Badge variant="secondary">{t}</Badge>)}
+      </div>
+    )}
+  </article>
+  {related.length > 0 && (
+    <section aria-labelledby="related" class="mt-10 border-t pt-6">
+      <h2 id="related" class="text-xl font-semibold">Related food guides</h2>
+      <ul class="mt-4 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
+        {related.map((r) => (
+          <li><a href={withHubBasePath(postPath(r.slug))} class="block h-full">
+            <Card size="sm" className="h-full hover:bg-muted">
+              <CardHeader><CardTitle className="font-semibold leading-snug">{r.title}</CardTitle></CardHeader>
+              <CardContent>
+                <CardDescription className="line-clamp-2">{r.description}</CardDescription>
+                <p class="text-sm text-muted-foreground">{r.readingMinutes} min read</p>
+              </CardContent>
+            </Card>
+          </a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+</FoodLayout>

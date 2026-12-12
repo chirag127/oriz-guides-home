@@ -1,0 +1,30 @@
+---
+import { Badge, badgeVariants } from '@chirag127/oriz-shell/ui/badge'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
+import type { PostSummary } from '@/lib/content'
+import { categoryPath, postPath, subcategoryPath, withHubBasePath } from '@/lib/routes'
+import { findCategory, findSubcategory } from '@/lib/taxonomy'
+
+interface Props {
+  post: PostSummary
+}
+const { post } = Astro.props
+const category = findCategory(post.category)
+const subcategory = findSubcategory(post.category, post.subcategory)
+---
+<Card className="h-full justify-between hover:bg-muted/50">
+  <div class="flex flex-col gap-3">
+    <CardHeader>
+      <div class="mb-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+        {post.type === 'pillar' && <Badge>Pillar guide</Badge>}
+        {category && <a href={withHubBasePath(categoryPath(category.slug))} class={badgeVariants({ variant: 'secondary' })}>{category.title}</a>}
+        {subcategory && <a href={withHubBasePath(subcategoryPath(post.category, subcategory.slug))} class="hover:text-foreground hover:underline">{subcategory.title}</a>}
+      </div>
+      <CardTitle className="text-lg leading-snug"><a href={withHubBasePath(postPath(post.slug))} class="hover:underline">{post.title}</a></CardTitle>
+    </CardHeader>
+    <CardContent>
+      <CardDescription className="line-clamp-3">{post.description}</CardDescription>
+    </CardContent>
+  </div>
+  <CardFooter className="border-t pt-3 text-sm text-muted-foreground">{post.author} · <time datetime={post.updated}>Updated {post.updated}</time> · {post.readingMinutes} min read</CardFooter>
+</Card>

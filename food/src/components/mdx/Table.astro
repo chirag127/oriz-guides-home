@@ -1,0 +1,6 @@
+---
+const props = Astro.props
+---
+<div class="not-prose my-6 overflow-x-auto rounded-lg border">
+  <table {...props} class="w-full border-collapse text-left text-sm leading-relaxed [&_tbody_tr:not(:last-child)]:border-b [&_tbody_tr]:border-border/70 [&_td]:px-3.5 [&_td]:py-2.5 [&_td]:align-top [&_th]:bg-muted/60 [&_th]:px-3.5 [&_th]:py-2.5 [&_th]:font-semibold [&_thead_tr]:border-b"><slot /></table>
+</div>

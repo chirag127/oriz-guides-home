@@ -1,0 +1,6 @@
+---
+import { GlossaryTerm as GlossaryTermReact } from '../react/GlossaryTerm.tsx'
+
+const { id, term, definition, category } = Astro.props
+---
+<GlossaryTermReact client:visible id={id} term={term} definition={definition} category={category}><slot /></GlossaryTermReact>

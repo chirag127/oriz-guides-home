@@ -1,0 +1,48 @@
+---
+import { Card, CardDescription, CardHeader, CardTitle } from '@chirag127/oriz-shell/ui/card'
+import PostCard from '@/components/PostCard.astro'
+import Pagination from '@/components/Pagination.astro'
+import FoodLayout from '@/layouts/FoodLayout.astro'
+import { getAllPostSummaries, getCategoryCounts, paginate } from '@/lib/content'
+import { categoryPath, homePagePath, withHubBasePath } from '@/lib/routes'
+import { buildHomeJsonLd, FOOD_SITE } from '@/lib/seo'
+import { CATEGORIES } from '@/lib/taxonomy'
+
+const posts = getAllPostSummaries()
+const counts = getCategoryCounts()
+const paged = paginate(posts, 1)
+const hrefs = Array.from({ length: paged.totalPages }, (_, i) => homePagePath(i + 1))
+const toc = [
+  { id: 'categories', label: 'Browse by category' },
+  { id: 'guides', label: 'All food guides' },
+]
+---
+<FoodLayout title={FOOD_SITE.name} description={FOOD_SITE.description} jsonLd={buildHomeJsonLd()} toc={toc}
+  crumbs={[{ label: 'Oriz', href: 'https://oriz.in/' }, { label: 'Blog', href: 'https://oriz.in/blog/' }, { label: 'Food & Cooking' }]}>
+  <div class="space-y-2">
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Food &amp; Cooking</h1>
+    <p class="text-lg text-muted-foreground">{FOOD_SITE.description}</p>
+    <p class="text-sm text-muted-foreground">{posts.length} guides across {CATEGORIES.length} categories. Primary sources cited on every post.</p>
+  </div>
+  <h2 id="categories" class="mt-8 scroll-mt-4 text-xl font-semibold">Browse by category</h2>
+  <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
+    {CATEGORIES.map((c) => (
+      <li>
+        <a href={withHubBasePath(categoryPath(c.slug))} class="block h-full">
+          <Card size="sm" className="h-full hover:bg-muted">
+            <CardHeader>
+              <CardDescription>{counts.get(c.slug) ?? 0} guides</CardDescription>
+              <CardTitle className="text-lg font-semibold"><h3>{c.title}</h3></CardTitle>
+              <CardDescription>{c.description}</CardDescription>
+            </CardHeader>
+          </Card>
+        </a>
+      </li>
+    ))}
+  </ul>
+  <h2 id="guides" class="mt-10 scroll-mt-4 text-xl font-semibold">All food guides <span class="text-sm font-normal text-muted-foreground">Page {paged.page} of {paged.totalPages}</span></h2>
+  <ul class="mt-3 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+    {paged.items.map((p) => <li><PostCard post={p} /></li>)}
+  </ul>
+  <Pagination currentPage={paged.page} totalPages={paged.totalPages} hrefs={hrefs} />
+</FoodLayout>

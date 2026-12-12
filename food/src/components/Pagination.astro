@@ -1,0 +1,29 @@
+---
+import { buttonVariants } from '@chirag127/oriz-shell/ui/button'
+import { withHubBasePath } from '@/lib/routes'
+
+interface Props {
+  currentPage: number
+  totalPages: number
+  hrefs: string[]
+}
+const { currentPage, totalPages, hrefs } = Astro.props
+const link = buttonVariants({ variant: 'outline' })
+const active = buttonVariants({ variant: 'default' })
+const off = `${link} opacity-50`
+---
+{totalPages > 1 && (
+  <nav aria-label="Pagination" class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t pt-6">
+    {currentPage > 1 ? <a href={withHubBasePath(hrefs[currentPage - 2] ?? '/')} class={link}>Previous</a> : <span class={off}>Previous</span>}
+    <ol class="flex items-center gap-1">
+      {hrefs.map((h, i) => (
+        <li>
+          {i + 1 === currentPage
+            ? <span aria-current="page" class={`${active} font-semibold`}>{i + 1}</span>
+            : <a href={withHubBasePath(h)} class={link}>{i + 1}</a>}
+        </li>
+      ))}
+    </ol>
+    {currentPage < totalPages ? <a href={withHubBasePath(hrefs[currentPage] ?? '/')} class={link}>Next</a> : <span class={off}>Next</span>}
+  </nav>
+)}
