@@ -1,15 +1,17 @@
 ---
+import { buttonVariants } from '@chirag127/oriz-shell/ui/button'
 import { pageHref } from '../../lib/posts'
 interface Props { base: string; page: number; totalPages: number }
 const { base, page, totalPages } = Astro.props
 const pages = Array.from({ length: totalPages }, (_, i) => i + 1)
-const cls = 'inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-3 text-sm hover:bg-muted'
+const cls = buttonVariants({ variant: 'outline' })
+const current = buttonVariants({ variant: 'default' })
 ---
 {totalPages > 1 && (
   <nav aria-label="Pagination" class="mt-6 flex flex-wrap items-center gap-2">
     {page > 1 && <a class={cls} href={pageHref(base, page - 1)} rel="prev">Previous</a>}
     {pages.map((n) => n === page
-      ? <span aria-current="page" class={`${cls} bg-primary text-primary-foreground`}>{n}</span>
+      ? <a aria-current="page" class={current} href={pageHref(base, n)}>{n}</a>
       : <a class={cls} href={pageHref(base, n)}>{n}</a>)}
     {page < totalPages && <a class={cls} href={pageHref(base, page + 1)} rel="next">Next</a>}
   </nav>

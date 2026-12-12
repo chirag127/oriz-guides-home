@@ -1,4 +1,5 @@
 ---
+import { Alert, AlertDescription, AlertTitle } from '@chirag127/oriz-shell/ui/alert'
 import { AlertTriangle, Info, Lightbulb } from 'lucide-react'
 interface Props { type?: 'note' | 'info' | 'tip' | 'warning' | 'danger'; title?: string }
 const { type = 'note', title } = Astro.props
@@ -11,7 +12,7 @@ const S = {
 } as const
 const [box, Icon, label] = S[type] ?? S.note
 ---
-<aside role="note" data-callout={type} class={`not-prose my-6 rounded-lg border border-l-4 px-4 py-3.5 text-base leading-7 ${box}`}>
-  <div class="mb-1.5 flex items-center gap-2 font-semibold"><Icon className="size-4 shrink-0" aria-hidden="true" /><span>{title || label}</span></div>
-  <div class="space-y-2 [&_a]:underline [&_a]:underline-offset-4 [&_p]:m-0"><slot /></div>
-</aside>
+<Alert role="note" data-callout={type} className={`not-prose my-6 border-l-4 px-4 py-3.5 text-base leading-7 ${box}`}>
+  <AlertTitle className="mb-1.5 flex items-center gap-2 font-semibold"><Icon className="size-4 shrink-0" aria-hidden="true" /><span>{title || label}</span></AlertTitle>
+  <AlertDescription className="space-y-2 text-base text-foreground [&_p]:m-0"><slot /></AlertDescription>
+</Alert>

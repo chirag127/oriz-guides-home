@@ -1,5 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content'
+import { Badge, badgeVariants } from '@chirag127/oriz-shell/ui/badge'
+import { buttonVariants } from '@chirag127/oriz-shell/ui/button'
+import { Card, CardContent } from '@chirag127/oriz-shell/ui/card'
+import { cn } from '@chirag127/oriz-shell'
 import PostGrid from '../components/PostGrid.astro'
 import Pagination from '../components/Pagination.astro'
 import Callout from '../components/mdx/Callout.astro'
@@ -95,8 +99,8 @@ const related = post ? relatedPosts(post, posts, 3) : []
       <article class="min-w-0 flex-1 max-w-4xl">
         <header class="space-y-3">
           <div class="flex flex-wrap items-center gap-2 text-sm">
-            {post.type === 'pillar' && <span class="rounded-full bg-primary px-2.5 py-0.5 font-medium text-primary-foreground">Complete guide</span>}
-            <a href={subcategoryHref(post.category, post.subcategory)} class="rounded-full border px-2.5 py-0.5 text-muted-foreground hover:bg-muted">{getSubcategory(post.category, post.subcategory)?.title}</a>
+            {post.type === 'pillar' && <Badge>Complete guide</Badge>}
+            <a href={subcategoryHref(post.category, post.subcategory)} class={badgeVariants({ variant: 'outline' })}>{getSubcategory(post.category, post.subcategory)?.title}</a>
           </div>
           <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{post.title}</h1>
           <p class="text-lg text-muted-foreground">{post.description}</p>
@@ -108,10 +112,10 @@ const related = post ? relatedPosts(post, posts, 3) : []
           </p>
         </header>
         {post.summary && (
-          <section aria-labelledby="tldr" class="mt-6 rounded-lg border bg-muted/40 p-4">
+          <section aria-labelledby="tldr" class="mt-6"><Card size="sm" className="bg-muted/40"><CardContent>
             <h2 id="tldr" class="mb-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">TL;DR</h2>
             <p>{post.summary}</p>
-          </section>
+          </CardContent></Card></section>
         )}
         {headings.length > 0 && (
           <details class="mt-6 rounded-lg border p-4 xl:hidden">
@@ -129,7 +133,7 @@ const related = post ? relatedPosts(post, posts, 3) : []
           </section>
         )}
         {pillar && (
-          <aside class="mt-8 rounded-lg border p-4"><p class="text-sm text-muted-foreground">Part of the complete guide</p><a href={postHref(pillar.slug)} class="font-semibold hover:underline">{pillar.title}</a></aside>
+          <aside class="mt-8"><Card size="sm"><CardContent><p class="text-sm text-muted-foreground">Part of the complete guide</p><a href={postHref(pillar.slug)} class="font-semibold hover:underline">{pillar.title}</a></CardContent></Card></aside>
         )}
         {supporting.length > 0 && (
           <section aria-labelledby="in-this-guide" class="mt-8"><h2 id="in-this-guide" class="mb-3 text-xl font-semibold">Detailed posts in this topic</h2><PostGrid posts={supporting} /></section>
@@ -156,8 +160,8 @@ const related = post ? relatedPosts(post, posts, 3) : []
       </div>
       {activeCat && activeCat.subcategories.length > 0 && (
         <nav aria-label="Subcategories" class="mt-4 flex flex-wrap gap-2">
-          <a href={categoryHref(activeCat.slug)} aria-current={!lsub ? 'page' : undefined} class:list={['rounded-full border px-3 py-1 text-sm hover:bg-muted', !lsub && 'bg-primary text-primary-foreground hover:bg-primary']}>All</a>
-          {activeCat.subcategories.map((s) => <a href={subcategoryHref(activeCat.slug, s.slug)} aria-current={lsub?.slug === s.slug ? 'page' : undefined} class:list={['rounded-full border px-3 py-1 text-sm hover:bg-muted', lsub?.slug === s.slug && 'bg-primary text-primary-foreground hover:bg-primary']}>{s.title} <span class="opacity-70">({s.count})</span></a>)}
+          <a href={categoryHref(activeCat.slug)} aria-current={!lsub ? 'page' : undefined} class={cn(buttonVariants({ variant: !lsub ? 'default' : 'outline', size: 'sm' }), 'rounded-full')}>All</a>
+          {activeCat.subcategories.map((s) => <a href={subcategoryHref(activeCat.slug, s.slug)} aria-current={lsub?.slug === s.slug ? 'page' : undefined} class={cn(buttonVariants({ variant: lsub?.slug === s.slug ? 'default' : 'outline', size: 'sm' }), 'rounded-full')}>{s.title} <span class="opacity-70">({s.count})</span></a>)}
         </nav>
       )}
       <div class="mt-6"><PostGrid posts={slice.items} /></div>
