@@ -1,5 +1,5 @@
-// One place for the hub's identity. BASE_PATH must equal basePath in next.config.mjs and
-// assets.base_path in wrangler.jsonc (tests/unit/config.test.ts checks all three).
+// One place for the hub's identity. BASE_PATH must equal base in astro.config.mjs and
+// assets.base_path in wrangler.jsonc (tests/unit/posts.test.ts checks all three).
 export const BASE_PATH = '/blog/home';
 export const ORIGIN = 'https://oriz.in';
 /** Canonical base of this hub, with a trailing slash. */
@@ -19,36 +19,8 @@ export function hubUrl(path = ''): string {
   return new URL(path.replace(/^\/+/, ''), SITE_URL).href;
 }
 
-/** Site-relative href with the base path, for plain <a> tags (next/link adds the base path itself). */
+/** Site-relative href with the base path, for plain <a> tags. */
 export function withBase(path: string): string {
   const clean = path.startsWith('/') ? path : `/${path}`;
   return `${BASE_PATH}${clean}`;
 }
-
-export interface PublicEnv {
-  readonly cloudflareToken?: string;
-  readonly ga4Id?: string;
-  readonly clarityId?: string;
-  readonly posthogKey?: string;
-  readonly posthogHost?: string;
-  readonly adsEnabled?: string;
-  readonly adsenseClient?: string;
-  readonly adsenseArticleSlot?: string;
-}
-
-function value(raw: string | undefined): string | undefined {
-  const trimmed = raw?.trim();
-  return trimmed ? trimmed : undefined;
-}
-
-/** Build-time public settings. Empty values turn the matching feature off. */
-export const PUBLIC_ENV: PublicEnv = {
-  cloudflareToken: value(process.env.NEXT_PUBLIC_CF_WEB_ANALYTICS_TOKEN),
-  ga4Id: value(process.env.NEXT_PUBLIC_GA4_ID),
-  clarityId: value(process.env.NEXT_PUBLIC_CLARITY_ID),
-  posthogKey: value(process.env.NEXT_PUBLIC_POSTHOG_KEY),
-  posthogHost: value(process.env.NEXT_PUBLIC_POSTHOG_HOST),
-  adsEnabled: value(process.env.NEXT_PUBLIC_ADS_ENABLED),
-  adsenseClient: value(process.env.NEXT_PUBLIC_ADSENSE_CLIENT),
-  adsenseArticleSlot: value(process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE),
-};

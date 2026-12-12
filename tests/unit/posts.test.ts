@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { extractFaqs } from '@/lib/faq';
 import { GLOSSARY, glossaryPattern } from '@/lib/glossary';
-import { slugifyHeading } from '@/lib/mdx';
 import {
   activeTaxonomy,
   countWords,
@@ -119,9 +119,13 @@ describe('routing helpers', () => {
 });
 
 describe('mdx helpers', () => {
-  it('slugifies headings like GitHub', () => {
-    expect(slugifyHeading('Why 11 months?')).toBe('why-11-months');
-    expect(slugifyHeading('Step 1: short-term or long-term?')).toBe('step-1-short-term-or-long-term');
+  it('extracts FAQ pairs from question headings', () => {
+    const faqs = extractFaqs(
+      '## Why 11 months?\n\nBecause leases above one year need registration.\n\n## Not a question\n\nText.',
+    );
+    expect(faqs).toEqual([
+      { question: 'Why 11 months?', answer: 'Because leases above one year need registration.' },
+    ]);
   });
 
   it('matches glossary acronyms as whole words only', () => {
@@ -133,11 +137,11 @@ describe('mdx helpers', () => {
 });
 
 describe('config', () => {
-  it('uses one base path in site.ts, next.config.mjs and wrangler.jsonc', () => {
-    const next = readFileSync(join(process.cwd(), 'next.config.mjs'), 'utf8');
+  it('uses one base path in site.ts, astro.config.mjs and wrangler.jsonc', () => {
+    const astroConfig = readFileSync(join(process.cwd(), 'astro.config.mjs'), 'utf8');
     const wrangler = readFileSync(join(process.cwd(), 'wrangler.jsonc'), 'utf8');
     expect(BASE_PATH).toBe('/blog/home');
-    expect(next).toContain(`BASE_PATH = '${BASE_PATH}'`);
+    expect(astroConfig).toContain(`BASE_PATH = '${BASE_PATH}'`);
     expect(wrangler).toContain(`"base_path": "${BASE_PATH}"`);
     expect(wrangler).not.toMatch(/"main"\s*:/);
     expect(wrangler).not.toMatch(/"routes"\s*:/);

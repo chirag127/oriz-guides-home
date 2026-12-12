@@ -2,17 +2,13 @@
   "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
   "files": {
     "includes": [
-      "app/**/*.ts",
-      "app/**/*.tsx",
-      "components/**/*.ts",
-      "components/**/*.tsx",
+      "src/**/*.ts",
+      "src/**/*.tsx",
       "lib/**/*.ts",
-      "lib/**/*.tsx",
       "scripts/**/*.ts",
       "tests/**/*.ts",
       "*.mjs",
-      "*.ts",
-      "!next-env.d.ts"
+      "*.ts"
     ]
   },
   "formatter": {

@@ -1,0 +1,6 @@
+---
+import { Chart as ChartReact } from '../react/Chart.tsx'
+type Props = import('react').ComponentProps<typeof ChartReact>
+const props = Astro.props as Props
+---
+<ChartReact client:visible {...props} />

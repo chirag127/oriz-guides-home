@@ -1,0 +1,133 @@
+@import '@chirag127/oriz-design/globals.css';
+@source '../../node_modules/@chirag127/oriz-shell/src';
+@source '../../node_modules/@chirag127/oriz-shell/dist';
+
+html {
+  font-size: 18px;
+  scroll-padding-top: 1rem;
+}
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+code,
+kbd,
+samp {
+  font-family: var(--font-mono);
+}
+
+/* Long-form reading: 18px text, comfortable line length, plain sans. */
+.post-prose {
+  font-size: 1rem;
+  line-height: 1.75;
+}
+.post-prose > * + * {
+  margin-top: 1.1rem;
+}
+.post-prose h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  margin-top: 2.25rem;
+  scroll-margin-top: 1rem;
+}
+.post-prose h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.75rem;
+  scroll-margin-top: 1rem;
+}
+.post-prose ul {
+  list-style: disc;
+  padding-left: 1.5rem;
+}
+.post-prose ol {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
+.post-prose li + li {
+  margin-top: 0.35rem;
+}
+.post-prose a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.post-prose strong {
+  font-weight: 700;
+}
+.post-prose blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 1rem;
+  color: var(--muted-foreground);
+}
+.post-prose code {
+  font-size: 0.875em;
+  padding: 0.1em 0.35em;
+  border-radius: 0.3rem;
+  background: var(--muted);
+}
+.post-prose pre {
+  overflow-x: auto;
+  padding: 0.85rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--muted);
+}
+.post-prose pre code {
+  padding: 0;
+  background: none;
+}
+.post-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border);
+  margin-block: 2rem;
+}
+.post-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.post-prose th {
+  background: color-mix(in oklab, var(--muted) 70%, transparent);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-weight: 600;
+}
+.post-prose td {
+  border-top: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  vertical-align: top;
+}
+
+/* Native popover for glossary terms: centered card, works without JavaScript. */
+.glossary-popover:popover-open {
+  position: fixed;
+  inset: 0;
+  height: fit-content;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .glossary-popover:popover-open {
+    animation: glossary-in 150ms ease-out;
+  }
+  @keyframes glossary-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media print {
+  header,
+  footer,
+  #side,
+  #side-open,
+  .no-print {
+    display: none !important;
+  }
+}

@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { activeTaxonomy, categoryHref, getPosts } from '../../lib/posts'
+import { withBase } from '../../lib/site'
+const taxonomy = activeTaxonomy(getPosts())
+---
+<BaseLayout title="Page not found" description="This page does not exist. Pick a topic from the Home, land and planet hub instead." noindex>
+  <div class="min-w-0 flex-1">
+    <h1 class="text-3xl font-bold tracking-tight">Page not found</h1>
+    <p class="mt-2 text-lg text-muted-foreground">This page does not exist. Try a topic instead, or press Ctrl K to search.</p>
+    <ul class="mt-4 grid gap-2 sm:grid-cols-2">
+      <li><a class="font-medium hover:underline" href={withBase('/')}>Hub home</a></li>
+      {taxonomy.map((c) => <li><a class="font-medium hover:underline" href={categoryHref(c.slug)}>{c.title}</a></li>)}
+    </ul>
+  </div>
+</BaseLayout>

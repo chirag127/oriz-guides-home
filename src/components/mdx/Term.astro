@@ -1,0 +1,9 @@
+---
+import { getTerm } from '../../../lib/glossary'
+interface Props { id: string }
+const entry = getTerm(Astro.props.id)
+const popId = entry ? `glossary-${entry.id}` : ''
+---
+{entry ? (
+  <span class="inline"><button type="button" popovertarget={popId} class="cursor-help border-b border-dotted border-foreground/55 text-inherit hover:border-foreground" title={entry.definition}><slot /></button><span id={popId} popover="auto" class="glossary-popover m-auto max-w-sm rounded-lg border bg-popover p-4 text-left text-base leading-6 text-popover-foreground shadow-lg"><span class="mb-1 block text-xs font-semibold uppercase tracking-wide text-muted-foreground">Glossary</span><span class="mb-1 block font-semibold text-foreground">{entry.term}</span><span class="block">{entry.definition}</span></span></span>
+) : <slot />}

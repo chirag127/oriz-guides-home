@@ -2,7 +2,7 @@
 // (docs and blog sites, grill round 19 f2). Same method as oriz-documents/scripts/check-budget.ts:
 // - First-load JS = every <script src="*.js"> and <link rel="preload|modulepreload" href="*.js">, plus the
 //   static ES imports they pull in, followed recursively and deduplicated per page.
-// - URLs under /blog/home/_next/ (the Next.js basePath) map to files under out/_next/.
+// - URLs under /blog/home/_astro/ (the Astro base) map to files under out/_astro/.
 // - Inline <script> bodies count, except JSON and the Next.js RSC payload (printed, not counted).
 // - Each file is gzipped at level 9. Dynamic import() chunks (recharts, mermaid, Pagefind, search dialog)
 //   load only on scroll or click, so they are not counted.
@@ -40,8 +40,8 @@ function toOutPath(url: string): string | null {
   // Next.js percent-encodes dynamic segment folders in script URLs (app/%5B...path%5D/page-*.js).
   const path = decodeURIComponent(url.split(/[?#]/)[0] ?? '');
   if (!path.endsWith('.js')) return null;
-  if (path.startsWith(`${BASE}/_next/`)) return join(out, path.slice(BASE.length + 1));
-  if (path.startsWith('/_next/')) return join(out, path.slice(1));
+  if (path.startsWith(`${BASE}/_astro/`)) return join(out, path.slice(BASE.length + 1));
+  if (path.startsWith('/_astro/')) return join(out, path.slice(1));
   return null;
 }
 

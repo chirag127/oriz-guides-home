@@ -1,0 +1,167 @@
+---
+import { getCollection, render } from 'astro:content'
+import PostGrid from '../components/PostGrid.astro'
+import Pagination from '../components/Pagination.astro'
+import Callout from '../components/mdx/Callout.astro'
+import Chart from '../components/mdx/Chart.astro'
+import Mermaid from '../components/mdx/Mermaid.astro'
+import Term from '../components/mdx/Term.astro'
+import ToolLink from '../components/mdx/ToolLink.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { extractFaqs } from '../../lib/faq'
+import { formatDate, hostOf } from '../../lib/format'
+import {
+  activeTaxonomy, categoryHref, getPost, getPosts, paginate, pillarFor, postHref,
+  postsIn, relatedPosts, subcategoryHref, supportingFor,
+} from '../../lib/posts'
+import { allRoutes, resolveRoute } from '../../lib/routes'
+import { postJsonLd } from '../../lib/seo'
+import { HUB_NAME, ORIGIN, POSTS_PER_PAGE, SITE_URL, hubUrl, withBase } from '../../lib/site'
+import { getCategory, getSubcategory } from '../../lib/taxonomy'
+
+export function getStaticPaths() {
+  const posts = getPosts()
+  return allRoutes(posts).map((segs) => ({ params: { path: segs.join('/') } }))
+}
+
+const posts = getPosts()
+const segs = (Astro.params.path ?? '').split('/').filter(Boolean)
+const route = resolveRoute(segs, posts)
+if (!route) throw new Error(`No route for ${segs.join('/')}`)
+
+let title = ''
+let description = ''
+let noindex = false
+let jsonLd: Record<string, unknown>[] = []
+let crumbs: { label: string; href: string }[] = []
+const post = route.kind === 'post' ? getPost(route.slug) : undefined
+let Content: any
+let headings: { depth: number; slug: string; text: string }[] = []
+if (post) {
+  const entry = (await getCollection('posts')).find((e) => e.data.slug === post.slug)
+  if (!entry) throw new Error(`No collection entry for ${post.slug}`)
+  const r = await render(entry)
+  Content = r.Content
+  headings = r.headings.filter((h) => h.depth >= 2 && h.depth <= 3)
+  const cat = getCategory(post.category)
+  const sub = getSubcategory(post.category, post.subcategory)
+  title = post.title
+  description = post.description
+  jsonLd = postJsonLd(post, extractFaqs(post.body))
+  crumbs = [
+    { label: 'Oriz', href: `${ORIGIN}/` },
+    { label: 'Blog', href: `${ORIGIN}/blog/` },
+    { label: HUB_NAME, href: hubUrl() },
+    ...(cat ? [{ label: cat.title, href: hubUrl(`${cat.slug}/`) }] : []),
+    ...(cat && sub ? [{ label: sub.title, href: hubUrl(`${cat.slug}/${sub.slug}/`) }] : []),
+    { label: post.title, href: hubUrl(`${post.slug}/`) },
+  ]
+}
+const MDX = { Callout, Chart, Mermaid, Term, ToolLink }
+
+// listing data
+const lcat = route.kind !== 'post' ? getCategory(route.category) : undefined
+const lsub = route.kind === 'subcategory' ? getSubcategory(route.category, route.sub) : undefined
+let items: ReturnType<typeof postsIn> = []
+let slice = paginate([] as typeof items, 1, POSTS_PER_PAGE)
+let base = ''
+let activeCat: ReturnType<typeof activeTaxonomy>[number] | undefined
+if (route.kind !== 'post' && lcat) {
+  const sub = route.kind === 'subcategory' ? route.sub : undefined
+  items = postsIn(posts, route.category, sub)
+  slice = paginate(items, route.page, POSTS_PER_PAGE)
+  base = sub ? subcategoryHref(route.category, sub) : categoryHref(route.category)
+  activeCat = activeTaxonomy(posts).find((c) => c.slug === route.category)
+  const label = lsub ? `${lsub.title}: ${lcat.title}` : lcat.title
+  title = route.page > 1 ? `${label} (page ${route.page})` : label
+  description = lcat.description
+  noindex = route.page > 1
+  crumbs = [
+    { label: 'Oriz', href: `${ORIGIN}/` },
+    { label: 'Blog', href: `${ORIGIN}/blog/` },
+    { label: HUB_NAME, href: hubUrl() },
+    { label: lcat.title, href: hubUrl(`${lcat.slug}/`) },
+    ...(lsub ? [{ label: lsub.title, href: hubUrl(`${lcat.slug}/${lsub.slug}/`) }] : []),
+  ]
+  jsonLd = [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: label, url: hubUrl(base.replace(withBase('/'), '')) }]
+}
+const pillar = post ? pillarFor(post, posts) : undefined
+const supporting = post ? supportingFor(post, posts) : []
+const related = post ? relatedPosts(post, posts, 3) : []
+---
+<BaseLayout title={title} description={description} noindex={noindex} jsonLd={jsonLd} breadcrumbs={crumbs}>
+  {post ? (
+    <div class="flex min-w-0 flex-1 flex-col lg:flex-row lg:gap-10">
+      <article class="min-w-0 flex-1 max-w-4xl">
+        <header class="space-y-3">
+          <div class="flex flex-wrap items-center gap-2 text-sm">
+            {post.type === 'pillar' && <span class="rounded-full bg-primary px-2.5 py-0.5 font-medium text-primary-foreground">Complete guide</span>}
+            <a href={subcategoryHref(post.category, post.subcategory)} class="rounded-full border px-2.5 py-0.5 text-muted-foreground hover:bg-muted">{getSubcategory(post.category, post.subcategory)?.title}</a>
+          </div>
+          <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{post.title}</h1>
+          <p class="text-lg text-muted-foreground">{post.description}</p>
+          <p class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span>By <span class="font-medium text-foreground">{post.author}</span></span><span aria-hidden="true">·</span>
+            <span>Updated {formatDate(post.updated)}</span>
+            {post.lastChecked && <><span aria-hidden="true">·</span><span>Facts last checked {formatDate(post.lastChecked)}</span></>}
+            <span aria-hidden="true">·</span><span>{post.readingMinutes} min read</span>
+          </p>
+        </header>
+        {post.summary && (
+          <section aria-labelledby="tldr" class="mt-6 rounded-lg border bg-muted/40 p-4">
+            <h2 id="tldr" class="mb-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">TL;DR</h2>
+            <p>{post.summary}</p>
+          </section>
+        )}
+        {headings.length > 0 && (
+          <details class="mt-6 rounded-lg border p-4 xl:hidden">
+            <summary class="cursor-pointer font-semibold">Contents ({headings.length} sections)</summary>
+            <ol class="mt-3 space-y-1.5 text-sm">{headings.map((h) => <li class={h.depth >= 3 ? 'pl-4' : ''}><a href={`#${h.slug}`} class="text-muted-foreground hover:text-foreground hover:underline">{h.text}</a></li>)}</ol>
+          </details>
+        )}
+        <div class="post-prose mt-6"><Content components={MDX} /></div>
+        {post.sources.length > 0 && (
+          <section aria-labelledby="sources" class="mt-10 space-y-2 border-t pt-6">
+            <h2 id="sources" class="text-xl font-semibold">Sources</h2>
+            <ol class="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+              {post.sources.map((s) => <li class="break-words"><a href={s} target="_blank" rel="noopener noreferrer" class="hover:text-foreground hover:underline">{hostOf(s)}</a></li>)}
+            </ol>
+          </section>
+        )}
+        {pillar && (
+          <aside class="mt-8 rounded-lg border p-4"><p class="text-sm text-muted-foreground">Part of the complete guide</p><a href={postHref(pillar.slug)} class="font-semibold hover:underline">{pillar.title}</a></aside>
+        )}
+        {supporting.length > 0 && (
+          <section aria-labelledby="in-this-guide" class="mt-8"><h2 id="in-this-guide" class="mb-3 text-xl font-semibold">Detailed posts in this topic</h2><PostGrid posts={supporting} /></section>
+        )}
+        {related.length > 0 && (
+          <section aria-labelledby="related" class="mt-8"><h2 id="related" class="mb-3 text-xl font-semibold">Related posts</h2><PostGrid posts={related} /></section>
+        )}
+      </article>
+      {headings.length > 0 && (
+        <aside class="hidden w-60 shrink-0 xl:block" aria-label="On this page">
+          <nav class="sticky top-6 text-sm" aria-label="On this page">
+            <p class="mb-2 font-semibold">On this page</p>
+            <ul class="space-y-1 border-l">{headings.map((h) => <li><a href={`#${h.slug}`} class:list={['-ml-px block border-l border-transparent py-1 pr-2 text-muted-foreground hover:border-foreground hover:text-foreground', h.depth >= 3 ? 'pl-6' : 'pl-3']}>{h.text}</a></li>)}</ul>
+          </nav>
+        </aside>
+      )}
+    </div>
+  ) : (
+    <div class="min-w-0 flex-1">
+      <div class="space-y-2">
+        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{lsub ? lsub.title : lcat?.title}</h1>
+        {!lsub && <p class="text-lg text-muted-foreground">{lcat?.description}</p>}
+        <p class="text-muted-foreground">{items.length} {items.length === 1 ? 'post' : 'posts'}{slice.totalPages > 1 ? `, page ${slice.page} of ${slice.totalPages}` : ''}</p>
+      </div>
+      {activeCat && activeCat.subcategories.length > 0 && (
+        <nav aria-label="Subcategories" class="mt-4 flex flex-wrap gap-2">
+          <a href={categoryHref(activeCat.slug)} aria-current={!lsub ? 'page' : undefined} class:list={['rounded-full border px-3 py-1 text-sm hover:bg-muted', !lsub && 'bg-primary text-primary-foreground hover:bg-primary']}>All</a>
+          {activeCat.subcategories.map((s) => <a href={subcategoryHref(activeCat.slug, s.slug)} aria-current={lsub?.slug === s.slug ? 'page' : undefined} class:list={['rounded-full border px-3 py-1 text-sm hover:bg-muted', lsub?.slug === s.slug && 'bg-primary text-primary-foreground hover:bg-primary']}>{s.title} <span class="opacity-70">({s.count})</span></a>)}
+        </nav>
+      )}
+      <div class="mt-6"><PostGrid posts={slice.items} /></div>
+      <Pagination base={base} page={slice.page} totalPages={slice.totalPages} />
+    </div>
+  )}
+</BaseLayout>

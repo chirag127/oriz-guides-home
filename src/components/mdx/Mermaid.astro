@@ -1,0 +1,6 @@
+---
+import { Mermaid as MermaidReact } from '../react/Mermaid.tsx'
+type Props = import('react').ComponentProps<typeof MermaidReact>
+const props = Astro.props as Props
+---
+<MermaidReact client:visible {...props} />

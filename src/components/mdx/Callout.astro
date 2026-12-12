@@ -1,0 +1,17 @@
+---
+import { AlertTriangle, Info, Lightbulb } from 'lucide-react'
+interface Props { type?: 'note' | 'info' | 'tip' | 'warning' | 'danger'; title?: string }
+const { type = 'note', title } = Astro.props
+const S = {
+  note: ['border-border bg-muted/50', Info, 'Note'],
+  info: ['border-border bg-muted/50', Info, 'Info'],
+  tip: ['border-emerald-600/35 bg-emerald-500/10', Lightbulb, 'Tip'],
+  warning: ['border-amber-600/40 bg-amber-500/10', AlertTriangle, 'Warning'],
+  danger: ['border-destructive/50 bg-destructive/10', AlertTriangle, 'Caution'],
+} as const
+const [box, Icon, label] = S[type] ?? S.note
+---
+<aside role="note" data-callout={type} class={`not-prose my-6 rounded-lg border border-l-4 px-4 py-3.5 text-base leading-7 ${box}`}>
+  <div class="mb-1.5 flex items-center gap-2 font-semibold"><Icon className="size-4 shrink-0" aria-hidden="true" /><span>{title || label}</span></div>
+  <div class="space-y-2 [&_a]:underline [&_a]:underline-offset-4 [&_p]:m-0"><slot /></div>
+</aside>

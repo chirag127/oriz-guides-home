@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import * as v from 'valibot';
 import { parse as parseYaml } from 'yaml';
+import { withBase } from './site';
 import { CATEGORIES, CATEGORY_SLUGS, getSubcategory } from './taxonomy';
 
 export const CONTENT_DIR = join(process.cwd(), 'content');
@@ -12,7 +13,7 @@ const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const RESERVED_SLUGS: readonly string[] = [
   'page',
   'pagefind',
-  '_next',
+  '_astro',
   'sitemap.xml',
   'llms.txt',
   '404',
@@ -167,10 +168,10 @@ export function getPost(slug: string): Post | undefined {
   return getPosts().find((post) => post.slug === slug);
 }
 
-// Hrefs below have no base path: next/link adds /blog/home itself.
-export const postHref = (slug: string): string => `/${slug}/`;
-export const categoryHref = (category: string): string => `/${category}/`;
-export const subcategoryHref = (category: string, sub: string): string => `/${category}/${sub}/`;
+// Hrefs below include the /blog/home base path.
+export const postHref = (slug: string): string => withBase(`/${slug}/`);
+export const categoryHref = (category: string): string => withBase(`/${category}/`);
+export const subcategoryHref = (category: string, sub: string): string => withBase(`/${category}/${sub}/`);
 export const pageHref = (base: string, page: number): string => (page <= 1 ? base : `${base}page/${page}/`);
 
 export function postsIn(posts: readonly Post[], category: string, sub?: string): Post[] {

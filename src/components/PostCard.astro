@@ -1,0 +1,19 @@
+---
+import { formatDate } from '../../lib/format'
+import { type Post, postHref } from '../../lib/posts'
+import { getCategory, getSubcategory } from '../../lib/taxonomy'
+
+interface Props { post: Post }
+const { post } = Astro.props
+const sub = getSubcategory(post.category, post.subcategory)
+const cat = getCategory(post.category)
+---
+<article class="group relative flex flex-col gap-2 rounded-lg border bg-card p-4 text-card-foreground hover:bg-muted/50">
+  <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+    {post.type === 'pillar' && <span class="rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">Guide</span>}
+    <span>{sub?.title ?? cat?.title}</span><span aria-hidden="true">·</span><span>{post.readingMinutes} min read</span>
+  </div>
+  <h3 class="text-lg font-semibold leading-snug"><a href={postHref(post.slug)} class="after:absolute after:inset-0 group-hover:underline">{post.title}</a></h3>
+  <p class="line-clamp-3 text-sm text-muted-foreground">{post.description}</p>
+  <p class="mt-auto text-sm text-muted-foreground">Updated {formatDate(post.updated)}</p>
+</article>

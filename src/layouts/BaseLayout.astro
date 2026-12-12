@@ -1,0 +1,43 @@
+---
+import '../styles/global.css'
+import Base from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
+import Sidebar from '../components/Sidebar.astro'
+import { activeTaxonomy, getPosts } from '../../lib/posts'
+import { BASE_PATH, ORIGIN, REPO_URL, SITE_TAGLINE, SITE_URL, withBase } from '../../lib/site'
+
+interface Props {
+  title: string
+  description: string
+  jsonLd?: Record<string, unknown>[]
+  noindex?: boolean
+  breadcrumbs?: { label: string; href: string }[]
+}
+const { title, description, jsonLd = [], noindex = false, breadcrumbs = [] } = Astro.props
+const taxonomy = activeTaxonomy(getPosts())
+const nav = [
+  { label: 'All posts', href: `${BASE_PATH}/` },
+  { label: 'All blog hubs', href: `${ORIGIN}/blog/` },
+  { label: 'Free tools', href: `${ORIGIN}/tools/` },
+]
+const topics = taxonomy.map((c) => ({ label: c.title, href: withBase(`/${c.slug}/`) }))
+const oriz = [
+  { label: 'oriz.in home', href: `${ORIGIN}/` },
+  { label: 'All blog hubs', href: `${ORIGIN}/blog/` },
+  { label: 'Free tools', href: `${ORIGIN}/tools/` },
+  { label: 'AI and account settings', href: `${ORIGIN}/settings/` },
+]
+const more = [
+  { label: 'Privacy policy', href: `${ORIGIN}/legal/privacy/` },
+  { label: 'Help', href: `${ORIGIN}/help/` },
+  { label: 'Source code (MIT)', href: REPO_URL },
+]
+---
+<Base title={title} description={description} siteName="Oriz Home blog" siteUrl={SITE_URL} jsonLd={jsonLd} noindex={noindex} breadcrumbs={breadcrumbs}>
+  <Header slot="header" name="Oriz Home" homeHref={`${BASE_PATH}/`} badge="HOME" section="Home" nav={nav} />
+  <Sidebar slot="sidebar" variant="desktop" taxonomy={taxonomy} />
+  <Sidebar variant="mobile" taxonomy={taxonomy} />
+  <slot />
+  <Footer slot="footer" name="Oriz Home blog" blurb={SITE_TAGLINE} sectionTitle="Topics" links={topics.slice(0, 6)} toolsTitle="Oriz" tools={oriz} more={more} credit="General information, not legal, tax or financial advice." />
+</Base>

@@ -1,0 +1,45 @@
+---
+import type { CategoryWithPosts } from '../../lib/posts'
+import { withBase } from '../../lib/site'
+
+interface Props {
+  variant: 'desktop' | 'mobile'
+  taxonomy: readonly CategoryWithPosts[]
+}
+const { variant, taxonomy } = Astro.props
+const path = Astro.url.pathname
+const here = (href: string) => path === href
+const inside = (slug: string) => path.startsWith(withBase(`/${slug}/`))
+const wrap = variant === 'desktop'
+  ? 'hidden w-64 shrink-0 self-start lg:sticky lg:top-6 lg:block lg:max-h-[calc(100svh-3rem)] lg:overflow-y-auto rounded-xl border bg-card p-3 my-6 ml-4 sm:ml-6'
+  : 'mb-4 rounded-xl border bg-card p-3 lg:hidden'
+---
+{variant === 'mobile' ? (
+  <details class={wrap}>
+    <summary class="cursor-pointer font-semibold">Topics</summary>
+    <nav aria-label="Topics (menu)" class="mt-3">
+      <ul class="grid gap-1">
+        <li><a href={withBase('/')} class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">All posts</a></li>
+        {taxonomy.map((c) => (<li><a href={withBase(`/${c.slug}/`)} class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">{c.title} <span class="text-muted-foreground">({c.count})</span></a></li>))}
+      </ul>
+    </nav>
+  </details>
+) : (
+  <aside class={wrap} aria-label="Topics">
+    <nav aria-label="Topics">
+      <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground"><a href={withBase('/')} class="hover:underline">All posts</a></p>
+      {taxonomy.map((c) => (
+        <details class="mb-1" open={inside(c.slug)}>
+          <summary class="cursor-pointer rounded-md px-2 py-1.5 text-sm font-medium hover:bg-muted">{c.title}</summary>
+          <ul class="mb-2 ml-2 grid gap-0.5 border-l pl-2">
+            <li><a href={withBase(`/${c.slug}/`)} aria-current={here(withBase(`/${c.slug}/`)) ? 'page' : undefined} class:list={['block rounded-md px-2 py-1 text-sm hover:bg-muted', here(withBase(`/${c.slug}/`)) && 'bg-primary text-primary-foreground hover:bg-primary']}>All {c.title.toLowerCase()} <span class="opacity-70">({c.count})</span></a></li>
+            {c.subcategories.map((s) => {
+              const href = withBase(`/${c.slug}/${s.slug}/`)
+              return (<li><a href={href} aria-current={here(href) ? 'page' : undefined} class:list={['block rounded-md px-2 py-1 text-sm hover:bg-muted', here(href) && 'bg-primary text-primary-foreground hover:bg-primary']}>{s.title} <span class="opacity-70">({s.count})</span></a></li>)
+            })}
+          </ul>
+        </details>
+      ))}
+    </nav>
+  </aside>
+)}

@@ -1,104 +1,57 @@
-// Thin wrapper around @chirag127/seo so every page shares one site config and canonical URL rule.
-import {
-  articleJsonLd,
-  type BreadcrumbItem,
-  breadcrumbListJsonLd,
-  buildMetadata,
-  type FaqItem,
-  faqPageJsonLd,
-  type JsonLdObject,
-  type PageInput,
-  type SiteConfig,
-  webSiteJsonLd,
-} from '@chirag127/seo';
-import type { Metadata } from 'next';
+// Build-time JSON-LD for posts and the hub home. Breadcrumb lists come from the oriz-shell BaseLayout.
 import type { Post } from './posts';
-import {
-  AUTHOR_NAME,
-  AUTHOR_URL,
-  BASE_PATH,
-  HUB_NAME,
-  hubUrl,
-  ORIGIN,
-  SITE_NAME,
-  SITE_TAGLINE,
-  SITE_URL,
-} from './site';
-import { getCategory, getSubcategory } from './taxonomy';
+import { AUTHOR_NAME, AUTHOR_URL, HUB_NAME, hubUrl, ORIGIN, SITE_NAME, SITE_TAGLINE, SITE_URL } from './site';
 
-export const SEO_SITE: SiteConfig = {
-  name: SITE_NAME,
-  url: SITE_URL,
-  tagline: SITE_TAGLINE,
-  description: SITE_TAGLINE,
-  locale: 'en_IN',
-  defaultOgImage: 'og-default.svg',
-  logoPath: 'favicon.svg',
-  icons: {
-    icon: [{ url: `${BASE_PATH}/favicon.svg`, type: 'image/svg+xml' }],
-  },
-  manifest: false,
-};
-
-export function rootMetadata(): Metadata {
-  return buildMetadata({ site: SEO_SITE });
+export interface FaqItem {
+  readonly question: string;
+  readonly answer: string;
 }
 
-export function pageMetadata(page: PageInput): Metadata {
-  return buildMetadata({ site: SEO_SITE, page });
-}
+export type JsonLd = Record<string, unknown>;
 
-export function hubJsonLd(): readonly JsonLdObject[] {
+const CONTEXT = 'https://schema.org';
+
+export function hubJsonLd(): JsonLd[] {
   return [
-    webSiteJsonLd({
+    {
+      '@context': CONTEXT,
+      '@type': 'WebSite',
       name: `${SITE_NAME} (${HUB_NAME})`,
       url: SITE_URL,
       description: SITE_TAGLINE,
       inLanguage: 'en-IN',
-    }),
-    breadcrumbListJsonLd([
-      { name: 'Oriz', url: `${ORIGIN}/` },
-      { name: 'Blog', url: `${ORIGIN}/blog/` },
-      { name: HUB_NAME, url: SITE_URL },
-    ]),
+    },
   ];
 }
 
-export function listingJsonLd(crumbs: readonly BreadcrumbItem[]): readonly JsonLdObject[] {
-  return [breadcrumbListJsonLd(crumbs)];
-}
-
-export function postJsonLd(post: Post, faqs: readonly FaqItem[]): readonly JsonLdObject[] {
+export function postJsonLd(post: Post, faqs: readonly FaqItem[]): JsonLd[] {
   const url = hubUrl(`${post.slug}/`);
-  const category = getCategory(post.category);
-  const sub = getSubcategory(post.category, post.subcategory);
-  const crumbs: BreadcrumbItem[] = [
-    { name: 'Oriz', url: `${ORIGIN}/` },
-    { name: 'Blog', url: `${ORIGIN}/blog/` },
-    { name: HUB_NAME, url: SITE_URL },
-    ...(category ? [{ name: category.title, url: hubUrl(`${category.slug}/`) }] : []),
-    ...(category && sub ? [{ name: sub.title, url: hubUrl(`${category.slug}/${sub.slug}/`) }] : []),
-    { name: post.title, url },
-  ];
-
-  const nodes: JsonLdObject[] = [
-    articleJsonLd({
+  const nodes: JsonLd[] = [
+    {
+      '@context': CONTEXT,
+      '@type': 'Article',
       headline: post.title,
       description: post.description,
       url,
+      mainEntityOfPage: url,
       datePublished: post.published,
       dateModified: post.updated,
-      authorName: post.author || AUTHOR_NAME,
-      authorUrl: AUTHOR_URL,
-      publisherName: 'Oriz',
+      inLanguage: 'en-IN',
       image: hubUrl('og-default.svg'),
-    }),
-    breadcrumbListJsonLd(crumbs),
+      author: { '@type': 'Person', name: post.author || AUTHOR_NAME, url: AUTHOR_URL },
+      publisher: { '@type': 'Organization', name: 'Oriz', url: `${ORIGIN}/` },
+    },
   ];
-
   if (faqs.length > 0) {
-    nodes.push(faqPageJsonLd(faqs));
+    nodes.push({
+      '@context': CONTEXT,
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: { '@type': 'Answer', text: faq.answer },
+      })),
+    });
   }
-
   return nodes;
 }
