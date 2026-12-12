@@ -1,0 +1,157 @@
+---
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { mdxComponents } from '~/components/mdx/components'
+import Listing from '~/components/Listing.astro'
+import PostCard from '~/components/PostCard.astro'
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { getPosts } from '~/lib/content/load'
+import { activeSubcategories, inCategory, inSubcategory, relatedPosts } from '~/lib/content/query'
+import { extractFaq } from '~/lib/faq'
+import { articleLd, breadcrumbLd, faqLd } from '~/lib/jsonld'
+import { compilePost } from '~/lib/mdx/render'
+import { resolveRoute, routePaths } from '~/lib/routes'
+import { AUTHOR_NAME, absoluteUrl, formatDate, SITE_DESCRIPTION, SITE_NAME, withBase } from '~/lib/site'
+import { categoryHref, getCategory, getSubcategory, subcategoryHref } from '~/lib/taxonomy'
+
+export function getStaticPaths() {
+  return routePaths(getPosts()).map((path) => ({ params: { path: path.join('/') } }))
+}
+
+const posts = getPosts()
+const found = resolveRoute((Astro.params.path ?? '').split('/'), posts)
+if (!found) throw new Error(`No route for /${Astro.params.path}/`)
+const blog = { title: 'Blog', href: 'https://oriz.in/blog/' }
+const home = { title: 'Style', href: withBase('/') }
+const suffix = (page: number) => (page > 1 ? ` (page ${page})` : '')
+const hostname = (url: string) => {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+let title = SITE_NAME
+let description = SITE_DESCRIPTION
+let jsonLd: Record<string, unknown>[] = []
+let tocItems: { id: string; label: string }[] = []
+let category = ''
+let sub = ''
+let html = ''
+let postData
+let related: typeof posts[number][] = []
+let pillar
+
+if (found.kind === 'post') {
+  const post = found.post
+  postData = post
+  const cat = getCategory(post.category)
+  const subcat = getSubcategory(post.category, post.subcategory)
+  if (!cat || !subcat) throw new Error(`${post.file}: taxonomy entry missing`)
+  category = cat.id
+  sub = subcat.id
+  const { Content, toc } = await compilePost(post.file, post.body)
+  html = renderToStaticMarkup(createElement(Content, { components: mdxComponents() }))
+  tocItems = toc.filter((t) => t.depth === 2).map((t) => ({ id: t.url.replace(/^#/, ''), label: t.title }))
+  related = relatedPosts(post, posts, 4)
+  pillar = post.type === 'pillar' ? undefined : posts.find((p) => p.category === post.category && p.type === 'pillar' && p.slug !== post.slug)
+  const url = absoluteUrl(`/${post.slug}/`)
+  const faq = extractFaq(post.body)
+  title = post.title
+  description = post.description
+  jsonLd = [
+    articleLd({ headline: post.title, description: post.description, url, datePublished: post.published, dateModified: post.updated, authorName: post.author }),
+    breadcrumbLd([
+      { name: 'Blog', url: 'https://oriz.in/blog/' },
+      { name: 'Style', url: absoluteUrl('/') },
+      { name: cat.short, url: absoluteUrl(categoryHref(cat.id)) },
+      { name: subcat.title, url: absoluteUrl(subcategoryHref(cat.id, subcat.id)) },
+      { name: post.title, url },
+    ]),
+    ...(faq.length > 0 ? [faqLd(faq)] : []),
+  ]
+} else if (found.kind === 'home') {
+  title = `Latest guides${suffix(found.page)}`
+} else if (found.kind === 'category') {
+  category = found.category.id
+  title = `${found.category.title}${suffix(found.page)}`
+  description = found.category.description
+} else {
+  category = found.category.id
+  sub = found.sub.id
+  title = `${found.sub.title}: ${found.category.short}${suffix(found.page)}`
+  description = `${found.sub.title} guides in ${found.category.title.toLowerCase()}. ${found.category.description}`
+}
+---
+{found.kind === 'post' && postData && (
+  <BaseLayout title={`${title} | ${SITE_NAME}`} description={description} jsonLd={jsonLd} toc={tocItems} category={category} sub={sub} pagefindBody>
+    <nav aria-label="Breadcrumb" class="mb-3 text-sm text-muted-foreground" data-pagefind-ignore="all">
+      <a href="https://oriz.in/blog/" class="hover:underline">Blog</a> / <a href={withBase('/')} class="hover:underline">Style</a> / <a href={withBase(categoryHref(category))} class="hover:underline">{getCategory(category)?.short}</a> / <a href={withBase(subcategoryHref(category, sub))} class="hover:underline">{getSubcategory(category, sub)?.title}</a>
+    </nav>
+    <header>
+      {postData.type === 'pillar' && <p class="mb-2 text-sm font-medium text-muted-foreground" data-pagefind-ignore="all">Pillar guide</p>}
+      <h1 class="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{postData.title}</h1>
+      <p class="mt-3 max-w-[70ch] text-lg text-muted-foreground">{postData.description}</p>
+      <p class="mt-3 text-sm text-muted-foreground" data-pagefind-ignore="all">By {postData.author} · {postData.readingMinutes} min read · Updated {formatDate(postData.updated)} · Facts last checked {formatDate(postData.lastChecked)}</p>
+    </header>
+    <section aria-labelledby="tldr-title" class="mt-6 rounded-lg border bg-muted/50 p-4">
+      <h2 id="tldr-title" class="text-base font-semibold">TL;DR</h2>
+      <p class="mt-1 max-w-[70ch]">{postData.tldr}</p>
+    </section>
+    {pillar && <p class="mt-4 text-sm" data-pagefind-ignore="all">Part of the pillar guide <a href={withBase(`/${pillar.slug}/`)} class="font-medium underline underline-offset-4">{pillar.title}</a>.</p>}
+    <div class="oz-prose prose prose-neutral mt-6 max-w-none dark:prose-invert prose-a:underline-offset-4" set:html={html} />
+    {postData.sources.length > 0 && (
+      <section aria-labelledby="sources-title" class="mt-10 border-t pt-6" data-pagefind-ignore="all">
+        <h2 id="sources-title" class="text-xl font-semibold">Primary sources</h2>
+        <ol class="mt-3 grid list-decimal gap-1 pl-6 text-sm">
+          {postData.sources.map((s) => (<li class="[overflow-wrap:anywhere]"><a href={s} rel="noopener" class="underline underline-offset-4 hover:no-underline">{hostname(s)}</a><span class="text-muted-foreground"> ({s})</span></li>))}
+        </ol>
+      </section>
+    )}
+    <section aria-label="About this post" class="mt-8 rounded-lg border p-4 text-sm text-muted-foreground" data-pagefind-ignore="all">
+      Written by {AUTHOR_NAME} for {SITE_NAME}. General information only, not medical, legal or financial advice. Rules and prices change, so check the official source before you act. Published {formatDate(postData.published)}.
+    </section>
+    {related.length > 0 && (
+      <section aria-labelledby="related-title" class="mt-10" data-pagefind-ignore="all">
+        <h2 id="related-title" class="text-xl font-semibold">Related guides</h2>
+        <div class="mt-4 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+          {related.map((p) => <PostCard post={p} />)}
+        </div>
+      </section>
+    )}
+  </BaseLayout>
+)}
+{found.kind === 'home' && (
+  <BaseLayout title={`${title} | ${SITE_NAME}`} description={description}>
+    <Listing title={`Latest from ${SITE_NAME}`} description={SITE_DESCRIPTION} crumbs={[blog, home, { title: `Page ${found.page}` }]} posts={posts} page={found.page} base="/" />
+  </BaseLayout>
+)}
+{found.kind === 'category' && (
+  <BaseLayout title={`${title} | ${SITE_NAME}`} description={description} category={category}>
+    <Listing
+      title={found.category.title}
+      description={found.category.description}
+      crumbs={[blog, home, { title: found.category.short }]}
+      posts={inCategory(posts, found.category.id)}
+      page={found.page}
+      base={categoryHref(found.category.id)}
+      showCategory={false}
+      chipsLabel="Subcategories"
+      chips={activeSubcategories(posts, found.category).map(({ sub: s, count }) => ({ title: s.title, href: withBase(subcategoryHref(found.category.id, s.id)), count }))}
+    />
+  </BaseLayout>
+)}
+{found.kind === 'subcategory' && (
+  <BaseLayout title={`${title} | ${SITE_NAME}`} description={description} category={category} sub={sub}>
+    <Listing
+      title={found.sub.title}
+      description={`${found.sub.title} guides in ${found.category.title.toLowerCase()}.`}
+      crumbs={[blog, home, { title: found.category.short, href: withBase(categoryHref(found.category.id)) }, { title: found.sub.title }]}
+      posts={inSubcategory(posts, found.category.id, found.sub.id)}
+      page={found.page}
+      base={subcategoryHref(found.category.id, found.sub.id)}
+      showCategory={false}
+    />
+  </BaseLayout>
+)}

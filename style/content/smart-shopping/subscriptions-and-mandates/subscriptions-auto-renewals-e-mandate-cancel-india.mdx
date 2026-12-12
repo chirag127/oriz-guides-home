@@ -1,0 +1,137 @@
+---
+title: "Subscriptions, auto-renewals and RBI e-mandates: how to find and cancel them"
+description: "How RBI's e-mandate framework limits recurring card and UPI debits, what the Rs 15,000 and Rs 1 lakh limits mean, how pre-debit alerts work, where to find every active mandate, and how India compares with the US click-to-cancel saga and UK subscription rules."
+slug: subscriptions-auto-renewals-e-mandate-cancel-india
+hub: style
+category: smart-shopping
+subcategory: subscriptions-and-mandates
+tags: [subscriptions, auto-renewal, e-mandate, rbi, upi-autopay, cancel, dark-patterns, india]
+type: supporting
+tldr: "RBI's e-mandate rules let recurring debits up to Rs 15,000 run without fresh approval (Rs 1 lakh for insurance, mutual funds and card bills), require a pre-debit alert at least 24 hours before each debit, and let you withdraw a mandate at any time online. Find mandates in your UPI app's autopay section, your card issuer's app, and app-store subscription pages, and cancel the service itself as well as the mandate."
+author: "Chirag Singhal"
+published: 2026-12-11
+updated: 2026-12-11
+lastChecked: 2026-12-11
+ymyl: false
+sensitive: false
+sources:
+  - https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13374
+  - https://www.rbi.org.in/SCRIPTS/BS_ViewMasDirections.aspx?id=13374
+  - https://rbidocs.rbi.org.in/rdocs/Notification/PDFs/NT64C1A72428CA094BCEAC4BC4740F016A9F.PDF
+  - https://pib.gov.in/PressReleaseIframePage.aspx?PRID=1983994&reg=3&lang=2
+  - https://ecf.ca8.uscourts.gov/opndir/25/07/243137P.pdf
+---
+
+<Callout type="info" title="Consumer information">
+This post explains how to control recurring payments for shopping and subscriptions. Disputes over unauthorised debits belong to your bank and the [Banking hub](/blog/banking/). Part of the [online shopping and buyer protection pillar guide](/blog/online-shopping-buyer-protection-guide-india/). Last checked: 11 December 2026. Written by Chirag Singhal.
+</Callout>
+
+## In short
+
+- **Limits:** recurring debits up to **Rs 15,000** each can run without fresh authentication. Above that, you must approve each debit. For **insurance premiums, mutual fund investments and credit card bills**, the limit is **Rs 1,00,000**. [VERIFIED: RBI e-mandate framework.]
+- **Alerts:** your bank or card issuer must send a **pre-debit notification at least 24 hours** before each debit. [VERIFIED.]
+- **Exit:** you can **withdraw any mandate at any time** through an online facility. [VERIFIED.]
+- **Exemption:** FASTag and NCMC auto top-ups do not need a pre-debit alert, because they have no fixed schedule. [VERIFIED.]
+- **Cancel twice:** stop the subscription inside the service, and revoke the mandate in your UPI or card app. One without the other leaves loose ends.
+
+## Why subscriptions leak money
+
+A Rs 149 monthly plan feels small. Five of them, plus an annual software plan and a forgotten trial, add up to several thousand rupees a year. The CCPA's 2023 dark patterns guidelines name the **subscription trap** (easy to join, hard to cancel) and **SaaS billing** (silent recurring charges) among the 13 banned patterns. [VERIFIED: PIB.]
+
+## How the RBI e-mandate framework works
+
+```mermaid
+sequenceDiagram
+  participant You
+  participant Merchant
+  participant Bank as Bank or card issuer
+  You->>Merchant: Start subscription
+  Merchant->>Bank: Mandate registration request
+  Bank->>You: Authenticate (OTP, UPI PIN)
+  You->>Bank: Approve
+  Note over Bank: Each later debit
+  Bank->>You: Pre-debit alert at least 24 hours ahead, with opt-out
+  Bank->>Merchant: Debit (fresh approval needed above the limit)
+  You->>Bank: Withdraw mandate any time
+```
+
+| Rule | Detail | Status |
+| --- | --- | --- |
+| Registration | Needs your authentication | [VERIFIED] |
+| No-approval limit per debit | Rs 15,000 | [VERIFIED] |
+| Higher limit for some categories | Rs 1,00,000 for insurance, mutual funds, credit card bills | [VERIFIED] |
+| Pre-debit alert | At least 24 hours before | [VERIFIED] |
+| Opt out of a single debit | From the alert | [LIKELY: framework design] |
+| Withdraw mandate | Any time, online | [VERIFIED] |
+| Exemptions from alert | FASTag, NCMC auto-replenishment | [VERIFIED] |
+
+These rules cover cards, UPI and prepaid wallets. Bank account NACH mandates (often used for loan EMIs and SIPs) follow NPCI's NACH system and are managed through your bank. [LIKELY.]
+
+## Where to find every active mandate
+
+| Payment type | Where to look |
+| --- | --- |
+| UPI autopay | Your UPI app: search "autopay" or "mandates" |
+| Credit or debit card | Card issuer's app or net banking: "standing instructions", "e-mandates" or "recurring payments" |
+| App-store subscriptions | Phone settings: Google Play subscriptions, or Apple ID subscriptions |
+| NACH or e-NACH | Net banking: "mandates" or "ECS/NACH" |
+| Wallets | Wallet app settings |
+
+Do this once a quarter. It takes ten minutes.
+
+## How to cancel properly
+
+1. **Cancel inside the service first.** Use the account or billing page. Take a screenshot of the cancellation confirmation and save the email.
+2. **Revoke the mandate** in your UPI or card app. This blocks future debits even if the merchant "forgets" your cancellation.
+3. **For app-store subscriptions**, cancel in the store, not by deleting the app. Deleting an app does not cancel a subscription.
+4. **Check the next statement.** If a debit still appears after cancellation, raise it with the merchant and then your bank, with your screenshots.
+
+### Free trials
+
+- Set a calendar reminder two days before the trial ends.
+- Prefer services that let you cancel immediately and keep the trial to its end date.
+- Avoid trials that need a card for "verification" if you only want a look.
+
+## Annual plans and price rises
+
+- Annual plans renew at the **then-current price** in many terms of service. Read the renewal email.
+- If a renewal is above Rs 15,000 on a card or UPI mandate, you will be asked to authenticate it. That is your moment to decide. [VERIFIED: limit rule.]
+- Ask whether the merchant offers a pro-rated refund for cancelling an annual plan early. Many do not; it is policy, not law. [LIKELY.]
+
+## Subscription box and membership traps in shopping apps
+
+Shopping, delivery and beauty apps sell paid memberships that promise free delivery or extra discounts.
+
+- Work out the **break-even**: membership fee divided by the delivery fee you save per order equals the number of orders needed.
+- Watch for **pre-ticked** membership boxes at checkout. Adding a paid item without your active consent is basket sneaking. [VERIFIED: listed dark pattern.]
+- Note the auto-renew date when you join.
+
+## India vs the US and UK
+
+| Point | India | US | UK |
+| --- | --- | --- | --- |
+| Main protection | RBI e-mandate rules plus CCPA dark pattern ban [VERIFIED] | FTC's 2024 click-to-cancel rule was **vacated** by the Eighth Circuit on 8 July 2025 [VERIFIED]; state auto-renewal laws apply [LIKELY] | DMCC Act 2024 subscription contract rules, coming in through secondary legislation [LIKELY] |
+| Fresh approval for larger debits | Above Rs 15,000 (Rs 1 lakh some categories) [VERIFIED] | Not a general rule [LIKELY] | Strong customer authentication rules for card payments [LIKELY] |
+| Advance notice of each debit | 24 hours [VERIFIED] | Varies by state law | Reminder notices planned under DMCC rules [LIKELY] |
+
+India's model protects you at the payment layer. That is powerful: even if a merchant makes cancellation hard, you can stop the money.
+
+## If you were charged after cancelling
+
+1. Collect: cancellation screenshot or email, the debit entry, mandate revocation proof.
+2. Ask the merchant for a refund in writing.
+3. If refused, raise a dispute with your bank or card issuer.
+4. Escalate through the [complaint ladder](/blog/online-shopping-buyer-protection-guide-india/): grievance officer, National Consumer Helpline (1915), then consumer commission.
+
+## Related reading
+
+- Pillar guide: [Online shopping and buyer protection in India](/blog/online-shopping-buyer-protection-guide-india/)
+- [Dark patterns in Indian online shopping](/blog/dark-patterns-online-shopping-india/)
+- Card statements, chargebacks and UPI rules: [Banking hub](/blog/banking/)
+
+## Sources
+
+- RBI. E-mandate framework for recurring payments (notification and master direction).
+- RBI. Notification on processing of e-mandates (PDF).
+- PIB. CCPA Guidelines for Prevention and Regulation of Dark Patterns, 2023.
+- US Court of Appeals for the Eighth Circuit. Opinion vacating the FTC negative option rule, 8 July 2025.

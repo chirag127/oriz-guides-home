@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "oriz-blog-style",
+  "compatibility_date": "2026-12-10",
+  // Assets only: no main script, so no request ever runs Worker code or counts toward the daily limit.
+  "assets": {
+    "directory": "./out",
+    // Must equal base in astro.config.mjs. out/ is flat (out/index.html is /blog/style/).
+    "base_path": "/blog/style",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": false
+  },
+  // Preview on workers.dev only. The oriz.in/blog/style/* route is added later by the Finalize stage.
+  "workers_dev": true
+}

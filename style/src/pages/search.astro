@@ -1,0 +1,17 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { withBase } from '~/lib/site'
+---
+<BaseLayout title="Search the style guides | Oriz Style" description="Search every Oriz Style guide on clothes, jewellery, skincare, grooming and safe shopping in India.">
+  <link slot="head" rel="stylesheet" href={withBase('/pagefind/pagefind-ui.css')} />
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Search the guides</h1>
+  <p class="mt-2 text-lg text-muted-foreground">Search runs in your browser on a prebuilt index.</p>
+  <div id="search" class="mt-6"></div>
+  <noscript><p class="mt-4 text-muted-foreground">Search needs JavaScript. Use the category links in the sidebar instead.</p></noscript>
+  <script is:inline src={withBase('/pagefind/pagefind-ui.js')}></script>
+  <script is:inline define:vars={{ base: withBase('/pagefind/') }}>
+    window.addEventListener('DOMContentLoaded', function () {
+      new PagefindUI({ element: '#search', baseUrl: base, showSubResults: true, resetStyles: false })
+    })
+  </script>
+</BaseLayout>

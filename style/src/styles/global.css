@@ -1,0 +1,105 @@
+@import '@chirag127/oriz-design/globals.css';
+@source '../../node_modules/@chirag127/oriz-shell/src';
+@plugin '@tailwindcss/typography';
+
+@theme inline {
+  --color-chart-1: var(--chart-1);
+}
+
+:root {
+  --chart-1: oklch(52% 0.15 255);
+}
+
+.dark {
+  --chart-1: oklch(74% 0.12 255);
+}
+
+/* Same reading size as oriz-finance: 18px text, system sans. */
+html {
+  font-size: 18px;
+}
+body {
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Reading column: about 70 characters per line, tables and figures use the full width. */
+.oz-prose :is(p, ul, ol, blockquote, h2, h3, h4) {
+  max-width: 70ch;
+}
+.oz-prose :is(h2, h3, h4)[id] {
+  scroll-margin-top: 1.5rem;
+}
+.oz-prose a {
+  overflow-wrap: anywhere;
+}
+
+/* Glossary toggletip (native Popover API). Centered by default; tethered to the term where supported. */
+.oz-term-pop {
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  box-shadow: 0 10px 30px -10px oklch(0% 0 0 / 0.35);
+}
+@supports (position-area: block-end) {
+  .oz-term-pop {
+    inset: auto;
+    margin: 0.35rem 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+@supports not selector(:popover-open) {
+  .oz-term-pop {
+    display: none;
+  }
+}
+
+/* Build-time MathML (rehype-katex): long formulas scroll inside their own box on phones. */
+.oz-prose .katex,
+.oz-prose .katex-display {
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}
+
+/* Tables inside posts scroll sideways instead of squeezing. */
+.oz-table table {
+  min-width: 32rem;
+}
+.oz-table:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+#search {
+  --pagefind-ui-scale: 1;
+  --pagefind-ui-primary: var(--foreground);
+  --pagefind-ui-text: var(--foreground);
+  --pagefind-ui-background: var(--background);
+  --pagefind-ui-border: var(--border);
+  --pagefind-ui-tag: var(--muted);
+  --pagefind-ui-font: var(--font-sans);
+}
+
+@media print {
+  [data-oriz-header],
+  footer,
+  #side,
+  .no-print {
+    display: none !important;
+  }
+}

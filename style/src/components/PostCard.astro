@@ -1,0 +1,28 @@
+---
+import { Badge } from '@chirag127/oriz-shell/ui/badge'
+import { Card } from '@chirag127/oriz-shell/ui/card'
+import type { Post } from '~/lib/content/load'
+import { formatDate, withBase } from '~/lib/site'
+import { categoryHref, getCategory } from '~/lib/taxonomy'
+
+interface Props {
+  post: Post
+  showCategory?: boolean
+}
+const { post, showCategory = true } = Astro.props
+const category = getCategory(post.category)
+---
+<Card size="sm" className="group relative h-full gap-0 px-4 transition-colors hover:bg-muted">
+<article>
+  <div class="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+    {post.type === 'pillar' && (<Badge>Pillar guide</Badge>)}
+    {showCategory && category && (<a href={withBase(categoryHref(category.id))} class="relative z-10 hover:text-foreground hover:underline">{category.short}</a>)}
+    <span>{post.readingMinutes} min read</span>
+    <span>Updated {formatDate(post.updated)}</span>
+  </div>
+  <h2 class="text-lg font-semibold leading-snug">
+    <a href={withBase(`/${post.slug}/`)} class="after:absolute after:inset-0 after:content-[''] group-hover:underline">{post.title}</a>
+  </h2>
+  <p class="mt-2 text-sm text-muted-foreground">{post.description}</p>
+</article>
+</Card>

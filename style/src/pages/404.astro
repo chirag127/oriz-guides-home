@@ -1,0 +1,17 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { getPosts } from '~/lib/content/load'
+import { activeCategories } from '~/lib/content/query'
+import { withBase } from '~/lib/site'
+import { categoryHref } from '~/lib/taxonomy'
+
+const cats = activeCategories(getPosts())
+---
+<BaseLayout title="Page not found | Oriz Style" description="This page does not exist. Pick a category of style guides instead." noindex>
+  <h1 class="text-3xl font-bold">Page not found</h1>
+  <p class="mt-2 text-muted-foreground">This page does not exist. Try the search, or one of these:</p>
+  <ul class="mt-6 grid gap-2">
+    <li><a class="font-medium underline-offset-4 hover:underline" href={withBase('/')}>Style home</a></li>
+    {cats.map(({ category }) => (<li><a class="font-medium underline-offset-4 hover:underline" href={withBase(categoryHref(category.id))}>{category.title}</a></li>))}
+  </ul>
+</BaseLayout>

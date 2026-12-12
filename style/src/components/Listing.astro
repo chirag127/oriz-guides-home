@@ -1,0 +1,55 @@
+---
+import { badgeVariants } from '@chirag127/oriz-shell/ui/badge'
+import { buttonVariants } from '@chirag127/oriz-shell/ui/button'
+import PostCard from '~/components/PostCard.astro'
+import type { Post } from '~/lib/content/load'
+import { pageCount, paginate } from '~/lib/content/query'
+import { listingPath } from '~/lib/routes'
+import { PAGE_SIZE, withBase } from '~/lib/site'
+
+interface Props {
+  title: string
+  description: string
+  crumbs: { title: string; href?: string }[]
+  posts: readonly Post[]
+  page: number
+  base: string
+  chips?: { title: string; href: string; count: number }[]
+  chipsLabel?: string
+  showCategory?: boolean
+}
+const { title, description, crumbs, posts, page, base, chips = [], chipsLabel = 'Topics', showCategory = true } = Astro.props as Props
+const pages = pageCount(posts.length, PAGE_SIZE)
+const shown = paginate(posts, page, PAGE_SIZE)
+const grid = 'grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]'
+const pill = buttonVariants({ variant: 'outline' })
+const pillActive = buttonVariants({ variant: 'default' })
+const chipClass = badgeVariants({ variant: 'outline' }) + ' h-7 gap-2 px-3 text-sm hover:bg-muted'
+---
+<nav aria-label="Breadcrumb" class="mb-3 text-sm text-muted-foreground" data-pagefind-ignore="all">
+  {crumbs.map((c, i) => (<>{i > 0 && ' / '}{c.href ? <a href={c.href} class="hover:underline">{c.title}</a> : <span aria-current="page">{c.title}</span>}</>))}
+</nav>
+<div class="space-y-2">
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">{title}{page > 1 && <span class="text-muted-foreground"> (page {page})</span>}</h1>
+  <p class="max-w-[70ch] text-lg text-muted-foreground">{description}</p>
+</div>
+{chips.length > 0 && (
+  <nav aria-label={chipsLabel} class="mt-5" data-pagefind-ignore="all">
+    <ul class="flex flex-wrap gap-2">
+      {chips.map((chip) => (<li><a href={chip.href} class={chipClass}>{chip.title}<span class="text-xs tabular-nums text-muted-foreground">{chip.count}</span></a></li>))}
+    </ul>
+  </nav>
+)}
+<slot />
+<section aria-label="Posts" class:list={['mt-6', grid]}>
+  {shown.map((post) => (<PostCard post={post} showCategory={showCategory} />))}
+</section>
+{pages > 1 && (
+  <nav aria-label="Pages" class="mt-8 flex flex-wrap items-center gap-2" data-pagefind-ignore="all">
+    {page > 1 && <a href={withBase(listingPath(base, page - 1))} rel="prev" class={pill}>Newer</a>}
+    {Array.from({ length: pages }, (_, i) => i + 1).map((n) => n === page
+      ? <span aria-current="page" class={pillActive}>{n}</span>
+      : <a href={withBase(listingPath(base, n))} class={pill} aria-label={`Page ${n}`}>{n}</a>)}
+    {page < pages && <a href={withBase(listingPath(base, page + 1))} rel="next" class={pill}>Older</a>}
+  </nav>
+)}

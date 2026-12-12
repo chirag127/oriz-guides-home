@@ -1,0 +1,122 @@
+{
+  "hub": "style",
+  "repo": "chirag127/oriz-blog-style",
+  "generatedAt": "2026-12-11",
+  "notes": "All 18 files of the old blog-skin-brightening series were rewritten and merged into the sourced pillar guide even-skin-tone-guide-india (with sensitive: true to disable ads). Part 12 of navigating-physical-relationships (grooming and style) was migrated into mens-grooming-basics-india. No files in oriz-site/src/content/library or personal-finance-encyclopedia/legacy belong to the style hub (gold investment articles belong to invest).",
+  "items": [
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/index.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-1-basics.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-1-basics",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-2-1-powerhouse-prescriptions.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-2-1-powerhouse-prescriptions",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-2-2-blockers-and-acids.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-2-2-blockers-and-acids",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-2-3-natural-derivatives.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-2-3-natural-derivatives",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-2-4-surface-renewers.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-2-4-surface-renewers",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-2-5-antioxidant-shield.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-2-5-antioxidant-shield",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-2-6-scientific-innovators.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-2-6-scientific-innovators",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-2-7-botanical-actives.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-2-7-botanical-actives",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-2-8-medical-risks.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-2-8-medical-risks",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-3-natural-remedies.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-3-natural-remedies",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-4-routines.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-4-routines",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-5-pharma-guide.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-5-pharma-guide",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-6-brand-analysis.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-6-brand-analysis",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-7-comparison.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-7-comparison",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-8-safety.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-8-safety",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-9-myths.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-9-myths",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/blog-skin-brightening/part-10-maintenance.mdx",
+      "old_url_guess": "/blog/blog-skin-brightening/part-10-maintenance",
+      "new_slug": "even-skin-tone-guide-india",
+      "status": "merged"
+    },
+    {
+      "old_path": "oriz-site/content/blog/navigating-physical-relationships/part-12-grooming-and-style.mdx",
+      "old_url_guess": "/blog/navigating-physical-relationships/part-12-grooming-and-style",
+      "new_slug": "mens-grooming-basics-india",
+      "status": "migrated"
+    }
+  ]
+}

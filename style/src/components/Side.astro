@@ -1,0 +1,62 @@
+---
+import { Button } from '@chirag127/oriz-shell/ui/button'
+import { getPosts } from '~/lib/content/load'
+import { activeCategories, activeSubcategories } from '~/lib/content/query'
+import { withBase } from '~/lib/site'
+import { categoryHref, subcategoryHref } from '~/lib/taxonomy'
+
+interface Props {
+  toc?: { id: string; label: string }[]
+  category?: string
+  sub?: string
+}
+const { toc = [], category = '', sub = '' } = Astro.props as Props
+const posts = getPosts()
+const cats = activeCategories(posts)
+---
+<Button type="button" id="side-open" variant="outline" className="mb-4 lg:hidden" aria-controls="side" aria-expanded="false">Topics and contents</Button>
+<div id="side-backdrop" class="fixed inset-0 z-40 hidden bg-black/50 lg:hidden" aria-hidden="true"></div>
+<aside id="side" aria-label="Style guide navigation" class="fixed inset-y-0 left-0 z-50 w-72 -translate-x-full overflow-y-auto border-r bg-background p-4 transition-transform lg:static lg:z-auto lg:w-64 lg:shrink-0 lg:translate-x-0 lg:self-start lg:rounded-xl lg:border lg:bg-card">
+  <div class="mb-3 flex items-center justify-between lg:hidden">
+    <span class="font-semibold">Menu</span>
+    <Button type="button" id="side-close" variant="outline" size="sm">Close</Button>
+  </div>
+  {toc.length > 0 && (
+    <nav aria-label="On this page" class="mb-5" data-pagefind-ignore="all">
+      <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground">On this page</p>
+      <ul class="grid gap-1">
+        {toc.map((t) => (<li><a href={`#${t.id}`} class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">{t.label}</a></li>))}
+      </ul>
+    </nav>
+  )}
+  <nav aria-label="Categories" data-pagefind-ignore="all">
+    <p class="mb-2 px-2 text-sm font-semibold text-muted-foreground"><a href={withBase('/')} class="hover:underline">All guides</a></p>
+    {cats.map(({ category: c }) => (
+      <details class="group mb-1" open={c.id === category}>
+        <summary class="cursor-pointer rounded-md px-2 py-1.5 text-sm font-medium hover:bg-muted">{c.short}</summary>
+        <ul class="mb-2 ml-2 grid gap-0.5 border-l pl-2">
+          <li><a href={withBase(categoryHref(c.id))} class="block rounded-md px-2 py-1 text-sm hover:bg-muted">All {c.short.toLowerCase()}</a></li>
+          {activeSubcategories(posts, c).map(({ sub: s, count }) => (
+            <li><a href={withBase(subcategoryHref(c.id, s.id))} aria-current={s.id === sub && c.id === category ? 'page' : undefined} class:list={['flex items-center justify-between gap-2 rounded-md px-2 py-1 text-sm hover:bg-muted', s.id === sub && c.id === category && 'bg-primary text-primary-foreground hover:bg-primary']}><span>{s.title}</span><span class="text-xs opacity-70">{count}</span></a></li>
+          ))}
+        </ul>
+      </details>
+    ))}
+    <ul class="mt-3 grid gap-0.5 border-t pt-3">
+      <li><a href={withBase('/glossary/')} class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">Glossary</a></li>
+      <li><a href={withBase('/search/')} class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">Search guides</a></li>
+      <li><a href="https://oriz.in/blog/" class="block rounded-md px-2 py-1.5 text-sm hover:bg-muted">All blog hubs</a></li>
+    </ul>
+  </nav>
+</aside>
+<script is:inline>
+  (function () {
+    var side = document.getElementById('side'), bd = document.getElementById('side-backdrop'), o = document.getElementById('side-open'), c = document.getElementById('side-close')
+    if (!side || !o) return
+    function set(v) { side.classList.toggle('-translate-x-full', !v); bd.classList.toggle('hidden', !v); o.setAttribute('aria-expanded', String(v)) }
+    o.addEventListener('click', function () { set(true) })
+    c.addEventListener('click', function () { set(false) })
+    bd.addEventListener('click', function () { set(false) })
+    side.querySelectorAll('nav:first-of-type a').forEach(function (a) { a.addEventListener('click', function () { set(false) }) })
+  })()
+</script>

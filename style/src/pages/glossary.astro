@@ -1,0 +1,22 @@
+---
+import BaseLayout from '~/layouts/BaseLayout.astro'
+import { GLOSSARY, glossaryAnchor } from '~/lib/glossary'
+import { withBase } from '~/lib/site'
+
+const entries = [...GLOSSARY].sort((a, b) => a.term.localeCompare(b.term))
+---
+<BaseLayout title="Glossary of style, beauty and shopping terms | Oriz Style" description="Plain-language definitions of the label, standard and shopping terms used across the Oriz Style guides.">
+  <nav aria-label="Breadcrumb" class="mb-3 text-sm text-muted-foreground">
+    <a href="https://oriz.in/blog/" class="hover:underline">Blog</a> / <a href={withBase('/')} class="hover:underline">Style</a> / <span aria-current="page">Glossary</span>
+  </nav>
+  <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Glossary</h1>
+  <p class="mt-2 max-w-[70ch] text-lg text-muted-foreground">Short definitions of the terms used in these guides. In a post, tap an underlined term to see its definition.</p>
+  <dl class="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr))]">
+    {entries.map((e) => (
+      <div id={glossaryAnchor(e.id)} class="scroll-mt-6 rounded-lg border bg-card p-4 target:ring-2 target:ring-ring">
+        <dt class="font-semibold">{e.term}</dt>
+        <dd class="mt-1 text-muted-foreground">{e.definition}</dd>
+      </div>
+    ))}
+  </dl>
+</BaseLayout>

@@ -1,0 +1,117 @@
+---
+import '~/styles/global.css'
+import Base from '@chirag127/oriz-shell/BaseLayout.astro'
+import Footer from '@chirag127/oriz-shell/Footer.astro'
+import Header from '@chirag127/oriz-shell/Header.astro'
+import Side from '~/components/Side.astro'
+import { getPosts } from '~/lib/content/load'
+import { activeCategories } from '~/lib/content/query'
+import { PRIVACY_URL, REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL, withBase } from '~/lib/site'
+import { categoryHref } from '~/lib/taxonomy'
+
+interface Props {
+  title?: string
+  description?: string
+  noindex?: boolean
+  jsonLd?: Record<string, unknown>[]
+  toc?: { id: string; label: string }[]
+  category?: string
+  sub?: string
+  pagefindBody?: boolean
+}
+const {
+  title = `${SITE_NAME}: ${SITE_TAGLINE}`,
+  description = SITE_DESCRIPTION,
+  noindex = false,
+  jsonLd = [],
+  toc = [],
+  category = '',
+  sub = '',
+  pagefindBody = false,
+} = Astro.props
+const cats = activeCategories(getPosts()).map(({ category: c }) => ({
+  label: c.short,
+  href: withBase(categoryHref(c.id)),
+}))
+const nav = [
+  { label: 'Guides', href: withBase('/') },
+  { label: 'Glossary', href: withBase('/glossary/') },
+  { label: 'Search', href: withBase('/search/') },
+  { label: 'All blogs', href: 'https://oriz.in/blog/' },
+]
+const more = [
+  { label: 'Glossary', href: withBase('/glossary/') },
+  { label: 'Search', href: withBase('/search/') },
+  { label: 'All blog hubs', href: 'https://oriz.in/blog/' },
+  { label: 'Privacy policy', href: PRIVACY_URL },
+  { label: 'Source code (MIT)', href: REPO_URL },
+]
+---
+<Base title={title} description={description} siteName={SITE_NAME} siteUrl={SITE_URL} jsonLd={jsonLd} noindex={noindex}>
+  <Header slot="header" name={SITE_NAME} homeHref={withBase('/')} badge="STY" section="Style" nav={nav} tools={cats} />
+  <div class="flex w-full flex-col lg:flex-row lg:gap-8">
+    <Side toc={toc} category={category} sub={sub} />
+    <article class="min-w-0 flex-1" data-pagefind-body={pagefindBody ? '' : undefined}>
+      <slot />
+    </article>
+  </div>
+  <Footer slot="footer" name={SITE_NAME} blurb="Sourced guides on clothes, accessories, jewellery, skincare, grooming and safe shopping in India." sectionTitle="Categories" links={cats} more={more} credit="General information, not medical, legal or financial advice." />
+</Base>
+
+<script>
+  // Charts (recharts) and diagrams (mermaid) load only when a post has one and it nears the screen.
+  const near = (el: Element, margin: string, run: () => void): void => {
+    if (typeof IntersectionObserver !== 'function') return run()
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect()
+          run()
+        }
+      },
+      { rootMargin: margin },
+    )
+    observer.observe(el)
+  }
+
+  for (const el of document.querySelectorAll<HTMLElement>('[data-oz-chart]')) {
+    near(el, '300px 0px', async () => {
+      const [{ createRoot }, { createElement }, { default: ChartRenderer }] = await Promise.all([
+        import('react-dom/client'),
+        import('react'),
+        import('~/components/mdx/ChartRenderer'),
+      ])
+      createRoot(el).render(createElement(ChartRenderer, { spec: JSON.parse(el.dataset.ozChart ?? '{}') }))
+    })
+  }
+
+  const diagrams = [...document.querySelectorAll<HTMLElement>('[data-oz-mermaid]')]
+  if (diagrams.length > 0) {
+    let queue: Promise<unknown> = Promise.resolve()
+    let counter = 0
+    const draw = (el: HTMLElement): void => {
+      const dark = document.documentElement.classList.contains('dark')
+      const job = queue.then(async () => {
+        const { default: mermaid } = await import('mermaid')
+        mermaid.initialize({
+          startOnLoad: false,
+          securityLevel: 'strict',
+          theme: dark ? 'dark' : 'neutral',
+          fontFamily: 'inherit',
+        })
+        counter += 1
+        const { svg } = await mermaid.render(`oz-mermaid-${counter}`, el.dataset.ozMermaid ?? '')
+        el.innerHTML = svg
+        el.dataset.ozDrawn = dark ? 'dark' : 'light'
+      })
+      queue = job.catch(() => {
+        el.textContent = 'The diagram could not be drawn. Read the text version below.'
+      })
+    }
+    for (const el of diagrams) near(el, '400px 0px', () => draw(el))
+    new MutationObserver(() => {
+      const mode = document.documentElement.classList.contains('dark') ? 'dark' : 'light'
+      for (const el of diagrams) if (el.dataset.ozDrawn && el.dataset.ozDrawn !== mode) draw(el)
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  }
+</script>
