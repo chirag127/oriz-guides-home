@@ -2,6 +2,6 @@
 
 ORIZ guides area: home. One folder per topic, each with its own history:
 
-- home/
-- food/
-- style/
+- site/home/
+- site/food/
+- site/style/
