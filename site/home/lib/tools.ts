@@ -53,12 +53,12 @@ const KNOWN: Record<string, { title: string; description: string; path: string }
   'dev-tools:unit-converter': {
     title: 'Unit and land area converter',
     description: 'Convert square feet, square metres, acres, hectares, guntha and cent.',
-    path: '/dev-tools/unit-converter/',
+    path: '/tools/convert/',
   },
   'data:mandi': {
     title: 'Mandi prices and MSP data',
     description: 'Browse crop MSP and mandi prices on oriz.in/data.',
-    path: '/data/mandi/',
+    path: '/data/',
   },
 };
 

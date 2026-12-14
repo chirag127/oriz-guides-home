@@ -8,6 +8,12 @@ export interface ToolInfo {
   readonly href: string;
 }
 
+// Moved tools: app/tool pairs whose new oriz.in path differs from /<app>/<tool>/.
+const MOVED: Readonly<Record<string, string>> = {
+  'design/size-converter': '/tools/convert/',
+  'images/bg-remove': '/tools/images/remove-background/',
+};
+
 const TOOLS: Readonly<Record<string, Omit<ToolInfo, 'href'>>> = {
   'design/size-converter': {
     title: 'Size converter',
@@ -36,7 +42,7 @@ export function getTool(app: string, tool: string): ToolInfo {
   const key = `${app}/${tool}`;
   const info = TOOLS[key];
   if (!info) throw new Error(`Unknown tool "${key}" in <ToolLink>. Add it to lib/tools.ts.`);
-  return { ...info, href: `${SITE_ORIGIN}/${app}/${tool}/` };
+  return { ...info, href: `${SITE_ORIGIN}${MOVED[key] ?? `/${app}/${tool}/`}` };
 }
 
 export const TOOL_KEYS: readonly string[] = Object.keys(TOOLS);
