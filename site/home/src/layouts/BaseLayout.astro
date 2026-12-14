@@ -1,13 +1,15 @@
 ---
 import '../styles/global.css'
-import Base from '@chirag127/oriz-shell/BaseLayout.astro'
-import Footer from '@chirag127/oriz-shell/Footer.astro'
-import Header from '@chirag127/oriz-shell/Header.astro'
+import GuideLayout from '@chirag127/oriz-shell/GuideLayout.astro';
 import Sidebar from '../components/Sidebar.astro'
 import { activeTaxonomy, getPosts } from '../../lib/posts'
 import { BASE_PATH, ORIGIN, REPO_URL, SITE_TAGLINE, SITE_URL, withBase } from '../../lib/site'
 
 interface Props {
+  summary?: string;
+  checklist?: readonly string[];
+  sources?: readonly (string | { label: string; href: string })[];
+  related?: readonly { title: string; href: string; description?: string }[];
   title: string
   description: string
   jsonLd?: Record<string, unknown>[]
@@ -33,11 +35,36 @@ const more = [
   { label: 'Help', href: `${ORIGIN}/help/` },
   { label: 'Source code (MIT)', href: REPO_URL },
 ]
+const guide = {
+  summary: Astro.props.summary,
+  checklist: Astro.props.checklist,
+  sources: Astro.props.sources,
+  related: Astro.props.related,
+};
 ---
-<Base title={title} description={description} siteName="Oriz Home blog" siteUrl={SITE_URL} jsonLd={jsonLd} noindex={noindex} breadcrumbs={breadcrumbs}>
-  <Header slot="header" name="Oriz Home" homeHref={`${BASE_PATH}/`} badge="HOME" section="Home" nav={nav} />
+<GuideLayout
+  title={title}
+  description={description}
+  siteName="Oriz Home blog"
+  siteUrl={SITE_URL}
+  jsonLd={jsonLd}
+  noindex={noindex}
+  breadcrumbs={breadcrumbs}
+  name="Oriz Home"
+  homeHref={`${BASE_PATH}/`}
+  badge="HOME"
+  section="Home"
+  nav={nav}
+  blurb={SITE_TAGLINE}
+  sectionTitle="Topics"
+  links={topics.slice(0, 6)}
+  topicsTitle="Oriz"
+  topics={oriz}
+  more={more}
+  credit="General information, not legal, tax or financial advice."
+  {...guide}
+>
   <Sidebar slot="sidebar" variant="desktop" taxonomy={taxonomy} />
   <Sidebar variant="mobile" taxonomy={taxonomy} />
   <slot />
-  <Footer slot="footer" name="Oriz Home blog" blurb={SITE_TAGLINE} sectionTitle="Topics" links={topics.slice(0, 6)} toolsTitle="Oriz" tools={oriz} more={more} credit="General information, not legal, tax or financial advice." />
-</Base>
+</GuideLayout>

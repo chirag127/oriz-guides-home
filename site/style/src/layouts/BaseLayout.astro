@@ -1,8 +1,6 @@
 ---
 import '~/styles/global.css'
-import Base from '@chirag127/oriz-shell/BaseLayout.astro'
-import Footer from '@chirag127/oriz-shell/Footer.astro'
-import Header from '@chirag127/oriz-shell/Header.astro'
+import GuideLayout from '@chirag127/oriz-shell/GuideLayout.astro';
 import Side from '~/components/Side.astro'
 import { getPosts } from '~/lib/content/load'
 import { activeCategories } from '~/lib/content/query'
@@ -10,6 +8,10 @@ import { PRIVACY_URL, REPO_URL, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_
 import { categoryHref } from '~/lib/taxonomy'
 
 interface Props {
+  summary?: string;
+  checklist?: readonly string[];
+  sources?: readonly (string | { label: string; href: string })[];
+  related?: readonly { title: string; href: string; description?: string }[];
   title?: string
   description?: string
   noindex?: boolean
@@ -46,17 +48,40 @@ const more = [
   { label: 'Privacy policy', href: PRIVACY_URL },
   { label: 'Source code (MIT)', href: REPO_URL },
 ]
+const guide = {
+  summary: Astro.props.summary,
+  checklist: Astro.props.checklist,
+  sources: Astro.props.sources,
+  related: Astro.props.related,
+};
 ---
-<Base title={title} description={description} siteName={SITE_NAME} siteUrl={SITE_URL} jsonLd={jsonLd} noindex={noindex}>
-  <Header slot="header" name={SITE_NAME} homeHref={withBase('/')} badge="STY" section="Style" nav={nav} tools={cats} />
+<GuideLayout
+  title={title}
+  description={description}
+  siteName={SITE_NAME}
+  siteUrl={SITE_URL}
+  jsonLd={jsonLd}
+  noindex={noindex}
+  name={SITE_NAME}
+  homeHref={withBase('/')}
+  badge="STY"
+  section="Style"
+  nav={nav}
+  menu={cats}
+  blurb="Sourced guides on clothes, accessories, jewellery, skincare, grooming and safe shopping in India."
+  sectionTitle="Categories"
+  links={cats}
+  more={more}
+  credit="General information, not medical, legal or financial advice."
+  {...guide}
+>
   <div class="flex w-full flex-col lg:flex-row lg:gap-8">
     <Side toc={toc} category={category} sub={sub} />
     <article class="min-w-0 flex-1" data-pagefind-body={pagefindBody ? '' : undefined}>
       <slot />
     </article>
   </div>
-  <Footer slot="footer" name={SITE_NAME} blurb="Sourced guides on clothes, accessories, jewellery, skincare, grooming and safe shopping in India." sectionTitle="Categories" links={cats} more={more} credit="General information, not medical, legal or financial advice." />
-</Base>
+</GuideLayout>
 
 <script>
   // Charts (recharts) and diagrams (mermaid) load only when a post has one and it nears the screen.
