@@ -4,6 +4,7 @@ import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
+import { remarkChecklistToLayout } from './lib/guide.ts';
 import { loadPosts } from './lib/posts.ts';
 import { remarkGlossaryPopovers, remarkLocalHubLinks, remarkMermaidBlocks } from './lib/remark.ts';
 
@@ -23,6 +24,7 @@ export default defineConfig({
     react(),
     mdx({
       remarkPlugins: [
+        remarkChecklistToLayout,
         remarkMermaidBlocks(),
         remarkLocalHubLinks(hubSlugs, BASE_PATH),
         remarkGlossaryPopovers(),

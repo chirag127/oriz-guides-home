@@ -6,6 +6,7 @@ import react from '@astrojs/react';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { remarkMdxMermaid } from 'fumadocs-core/mdx-plugins/remark-mdx-mermaid';
+import { remarkChecklistToLayout } from './src/lib/guide.ts';
 import { remarkGlossaryTerms } from './src/lib/mdx.ts';
 
 export default defineConfig({
@@ -16,7 +17,7 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: [
     react(),
-    mdx({ smartypants: false, remarkPlugins: [remarkMdxMermaid, remarkGlossaryTerms] }),
+    mdx({ smartypants: false, remarkPlugins: [remarkChecklistToLayout, remarkMdxMermaid, remarkGlossaryTerms] }),
   ],
   vite: {
     plugins: [tailwindcss()],

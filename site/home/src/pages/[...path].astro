@@ -13,7 +13,8 @@ import Term from '../components/mdx/Term.astro'
 import ToolLink from '../components/mdx/ToolLink.astro'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import { extractFaqs } from '../../lib/faq'
-import { formatDate, hostOf } from '../../lib/format'
+import { formatDate } from '../../lib/format'
+import { extractChecklist } from '../../lib/guide'
 import {
   activeTaxonomy, categoryHref, getPost, getPosts, paginate, pillarFor, postHref,
   postsIn, relatedPosts, subcategoryHref, supportingFor,
@@ -92,8 +93,10 @@ if (route.kind !== 'post' && lcat) {
 const pillar = post ? pillarFor(post, posts) : undefined
 const supporting = post ? supportingFor(post, posts) : []
 const related = post ? relatedPosts(post, posts, 3) : []
+const guideRelated = related.map((r) => ({ title: r.title, href: postHref(r.slug), description: r.description }))
+const checklist = post ? extractChecklist(post.body) : []
 ---
-<BaseLayout title={title} description={description} noindex={noindex} jsonLd={jsonLd} breadcrumbs={crumbs}>
+<BaseLayout title={title} description={description} noindex={noindex} jsonLd={jsonLd} breadcrumbs={crumbs} summary={post?.summary} checklist={checklist} sources={post?.sources ?? []} related={guideRelated}>
   {post ? (
     <div class="flex min-w-0 flex-1 flex-col lg:flex-row lg:gap-10">
       <article class="min-w-0 flex-1 max-w-4xl">
@@ -111,12 +114,6 @@ const related = post ? relatedPosts(post, posts, 3) : []
             <span aria-hidden="true">·</span><span>{post.readingMinutes} min read</span>
           </p>
         </header>
-        {post.summary && (
-          <section aria-labelledby="tldr" class="mt-6"><Card size="sm" className="bg-muted/40"><CardContent>
-            <h2 id="tldr" class="mb-1 text-sm font-semibold uppercase tracking-wide text-muted-foreground">TL;DR</h2>
-            <p>{post.summary}</p>
-          </CardContent></Card></section>
-        )}
         {headings.length > 0 && (
           <details class="mt-6 rounded-lg border p-4 xl:hidden">
             <summary class="cursor-pointer font-semibold">Contents ({headings.length} sections)</summary>
@@ -124,22 +121,11 @@ const related = post ? relatedPosts(post, posts, 3) : []
           </details>
         )}
         <div class="post-prose mt-6"><Content components={MDX} /></div>
-        {post.sources.length > 0 && (
-          <section aria-labelledby="sources" class="mt-10 space-y-2 border-t pt-6">
-            <h2 id="sources" class="text-xl font-semibold">Sources</h2>
-            <ol class="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
-              {post.sources.map((s) => <li class="break-words"><a href={s} target="_blank" rel="noopener noreferrer" class="hover:text-foreground hover:underline">{hostOf(s)}</a></li>)}
-            </ol>
-          </section>
-        )}
         {pillar && (
           <aside class="mt-8"><Card size="sm"><CardContent><p class="text-sm text-muted-foreground">Part of the complete guide</p><a href={postHref(pillar.slug)} class="font-semibold hover:underline">{pillar.title}</a></CardContent></Card></aside>
         )}
         {supporting.length > 0 && (
           <section aria-labelledby="in-this-guide" class="mt-8"><h2 id="in-this-guide" class="mb-3 text-xl font-semibold">Detailed posts in this topic</h2><PostGrid posts={supporting} /></section>
-        )}
-        {related.length > 0 && (
-          <section aria-labelledby="related" class="mt-8"><h2 id="related" class="mb-3 text-xl font-semibold">Related posts</h2><PostGrid posts={related} /></section>
         )}
       </article>
       {headings.length > 0 && (

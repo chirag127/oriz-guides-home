@@ -7,6 +7,7 @@ import type { Root } from 'mdast';
 import rehypeKatex from 'rehype-katex';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
+import { remarkChecklistToLayout } from '../guide';
 import { remarkGlossary } from './remark-glossary';
 
 export function mdxOptions(): Pick<CompileOptions, 'remarkPlugins' | 'rehypePlugins' | 'development'> {
@@ -22,7 +23,7 @@ export function mdxOptions(): Pick<CompileOptions, 'remarkPlugins' | 'rehypePlug
   };
   return {
     development: false,
-    remarkPlugins: [remarkGfm, remarkMath, [remarkHeading, { slug }], remarkMdxMermaid, remarkGlossary],
+    remarkPlugins: [remarkChecklistToLayout, remarkGfm, remarkMath, [remarkHeading, { slug }], remarkMdxMermaid, remarkGlossary],
     // Math renders at build time to MathML only: no KaTeX CSS, fonts or client JS.
     rehypePlugins: [[rehypeKatex, { output: 'mathml' }]],
   };
