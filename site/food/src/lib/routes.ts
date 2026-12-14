@@ -77,8 +77,8 @@ const APP_HOMES: Readonly<Record<string, string>> = {
 const KNOWN_TOOLS: Readonly<Record<string, string>> = {
   'money/gst': 'https://oriz.in/money/',
   'money/unit-price': 'https://oriz.in/money/',
-  'dev-tools/unit-convert': 'https://oriz.in/dev-tools/convert/',
-  'dev-tools/convert': 'https://oriz.in/dev-tools/convert/',
+  'dev-tools/unit-convert': 'https://oriz.in/tools/convert/',
+  'dev-tools/convert': 'https://oriz.in/tools/convert/',
   'images/ocr': 'https://oriz.in/images/',
 };
 

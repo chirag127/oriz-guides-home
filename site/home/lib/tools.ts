@@ -48,7 +48,7 @@ const KNOWN: Record<string, { title: string; description: string; path: string }
   'documents:ocr': {
     title: 'Extract text from PDF (OCR)',
     description: 'Pull searchable text out of scanned land records and agreements on your device.',
-    path: '/pdf/extract-text/',
+    path: '/tools/files/pdf-to-text/',
   },
   'dev-tools:unit-converter': {
     title: 'Unit and land area converter',

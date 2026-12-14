@@ -73,7 +73,7 @@ describe('routes', () => {
   it('maps unknown tools to the app home instead of failing', () => {
     expect(resolveToolHref('money', 'does-not-exist')).toBe('https://oriz.in/money/');
     expect(resolveToolHref('nope')).toBe('https://oriz.in/tools/');
-    expect(resolveToolHref('dev-tools', 'unit-convert')).toBe('https://oriz.in/dev-tools/convert/');
+    expect(resolveToolHref('dev-tools', 'unit-convert')).toBe('https://oriz.in/tools/convert/');
   });
 
   it('adds and strips the base path', () => {
