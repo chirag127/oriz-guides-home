@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "Home, land and planet: the oriz.in blog hub at oriz.in/blog/home/ (buying and renting property, land records, home improvement, gardening, farming and environment).",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "engines": {
     "node": ">=22.14.0"

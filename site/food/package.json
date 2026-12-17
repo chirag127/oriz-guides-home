@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "Oriz Food & Cooking blog hub (oriz.in/blog/food/): Indian cooking science, food labels, cookware safety, fermentation, regional food and dining rights.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "engines": {
     "node": ">=22.14.0"

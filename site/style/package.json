@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "Oriz Style blog hub (oriz.in/blog/style/): fashion, beauty and smart shopping guides for India. Astro static site.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "engines": {
     "node": ">=22.14.0"

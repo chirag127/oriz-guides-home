@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: Oriz blog home hub knowledge
 description: Content layout, frontmatter contract, migration record and decisions for the Home, land and planet blog hub at oriz.in/blog/home/.
-license: "MIT"
+license: "AGPL-3.0-or-later"
 ---
 
 # Oriz blog home hub knowledge

@@ -2,7 +2,7 @@
 okf_version: "0.3"
 title: Oriz Style blog hub knowledge
 description: Architecture, commands, taxonomy, editorial boundaries, migration record and content decisions for oriz-blog-style (oriz.in/blog/style/), a hub at hubs/oriz-blog-style/ in the chirag127/oriz-guides umbrella.
-license: "MIT"
+license: "AGPL-3.0-or-later"
 ---
 
 # Oriz Style blog hub knowledge
