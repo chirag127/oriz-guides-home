@@ -16,7 +16,7 @@ Read `okf/index.md` first. It links the architecture, commands and content decis
 ## Stack
 
 - Astro 7 static output, `trailingSlash: 'always'`, `base: '/blog/home'`, build output in `out/`.
-- Look copied from oriz-finance: `@chirag127/oriz-shell` (Header, Footer, BaseLayout) and `@chirag127/oriz-design` from oriz-kit via `file:../oriz-kit/packages/*`. Full width, left topics sidebar, 18px text.
+- Look copied from oriz-finance: `@chirag127/oriz-shell` (Header, Footer, BaseLayout) and `@chirag127/oriz-design` from oriz-kit via `file:../../../../../../../oriz-misc/subs/oriz-kit/packages/*`. Full width, left topics sidebar, 18px text.
 - MDX through `@astrojs/mdx` and a content collection (`src/content.config.ts`, glob over `content/`). Remark plugins in `lib/remark.ts`.
 - Chart (Recharts) and Mermaid are React islands with `client:visible`. Glossary popovers use the native HTML Popover API.
 - Build with npm, not pnpm, on Windows: `npm install --legacy-peer-deps`.

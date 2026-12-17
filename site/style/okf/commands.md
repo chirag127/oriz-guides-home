@@ -13,7 +13,7 @@ Run these from the repo root (`hubs/oriz-blog-style/` inside the `chirag127/oriz
 
 | Job | Command | Notes |
 | --- | --- | --- |
-| Install | `npm run install` | `npm install --legacy-peer-deps`; kit packages link from `../oriz-kit` via `file:` |
+| Install | `npm run install` | `npm install --legacy-peer-deps`; kit packages link from `../../../../../../../oriz-misc/subs/oriz-kit` via `file:` |
 | Dev server | `npm run dev` | `http://localhost:4321/blog/style/` |
 | Type-check | `npm run typecheck` | `tsc --noEmit` |
 | Lint and format check | `npm run lint` | `biome check .` |

@@ -18,7 +18,7 @@ Read `okf/index.md` first for architecture, commands and editorial decisions.
 ## Stack
 
 - Astro 7 static output (`base: /blog/food`, `trailingSlash: always`), MDX via `@astrojs/mdx`, React islands via `@astrojs/react`.
-- Shell and tokens from `@chirag127/oriz-shell` and `@chirag127/oriz-design` (file: links to ../oriz-kit/packages). Look copies oriz-finance: full width, left category sidebar, auto-fit card grid.
+- Shell and tokens from `@chirag127/oriz-shell` and `@chirag127/oriz-design` (file: links to ../../../../../../../oriz-misc/subs/oriz-kit/packages). Look copies oriz-finance: full width, left category sidebar, auto-fit card grid.
 - Build with npm on Windows: `npm install --legacy-peer-deps`, `npm run build` (output in dist/).
 - Charts use lazy-loaded Recharts (`components/mdx/Chart.tsx` + `ChartView.tsx`) with an accessible data table toggle.
 - Diagrams use lazy-loaded Mermaid (`components/mdx/Mermaid.tsx`).
